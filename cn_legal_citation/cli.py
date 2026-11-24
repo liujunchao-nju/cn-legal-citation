@@ -14,7 +14,7 @@ from .docflow import change_table, document_report, rewrite_document
 from .docio import DocError, extract
 from .formatter import cite, cite_many
 from .parser import parse_one
-from .rules import export_rules, load_rules
+from .rules import export_rules, load_profiles, load_rules
 
 __all__ = ["main"]
 
@@ -38,6 +38,18 @@ def _cmd_types(args) -> int:
     return 0
 
 
+def _cmd_profiles(args) -> int:
+    profiles = load_profiles(args.rules)
+    if not profiles:
+        print("当前未配置期刊方言。")
+        return 0
+    width = max(len(name) for name in profiles)
+    for name in sorted(profiles):
+        p = profiles[name]
+        print(f"{name.ljust(width)}  {p.get('label', '')}")
+    return 0
+
+
 def _cmd_cite(args) -> int:
     if args.file:
         data = _read_json(args.file)
@@ -46,7 +58,7 @@ def _cmd_cite(args) -> int:
     else:
         print("错误：需要 --data 或 --file", file=sys.stderr)
         return 2
-    print(cite(args.type, data, args.rules))
+    print(cite(args.type, data, args.rules, profile=args.profile))
     return 0
 
 
@@ -54,7 +66,7 @@ def _cmd_batch(args) -> int:
     items = _read_json(args.file)
     if isinstance(items, dict):
         items = items.get("items") or []
-    for line in cite_many(items, args.rules):
+    for line in cite_many(items, args.rules, profile=args.profile):
         print(line)
     return 0
 
@@ -125,7 +137,7 @@ def _cmd_check(args) -> int:
         print("错误：需要 --text 或 --file", file=sys.stderr)
         return 2
 
-    results = check_many(entries, args.rules)
+    results = check_many(entries, args.rules, profile=args.profile)
     if args.json:
         print(json.dumps({"summary": summarize(results), "results": results}, ensure_ascii=False, indent=2))
         return 0
@@ -145,7 +157,7 @@ def _cmd_doc_extract(args) -> int:
 
 
 def _cmd_doc_check(args) -> int:
-    report = document_report(args.file, args.rules)
+    report = document_report(args.file, args.rules, profile=args.profile)
     if args.out:
         with open(args.out, "w", encoding="utf-8") as fh:
             fh.write(report)
@@ -157,7 +169,7 @@ def _cmd_doc_check(args) -> int:
 
 def _cmd_doc_rewrite(args) -> int:
     try:
-        result = rewrite_document(args.file, args.out, args.rules)
+        result = rewrite_document(args.file, args.out, args.rules, profile=args.profile)
     except DocError as exc:
         print(f"错误：{exc}", file=sys.stderr)
         return 2
@@ -198,9 +210,11 @@ def main(argv=None) -> int:
         description="按《法学引注手册》（第二版）生成、核查、改写中文法学脚注",
     )
     parser.add_argument("--rules", help="自定义规则目录，默认使用包内 rules/")
+    parser.add_argument("--profile", help="期刊方言配置，如 handbook_2nd / chinese_fullwidth")
     sub = parser.add_subparsers(dest="command", required=True)
 
     sub.add_parser("types", help="列出所有文献类型").set_defaults(func=_cmd_types)
+    sub.add_parser("profiles", help="列出所有期刊方言配置").set_defaults(func=_cmd_profiles)
 
     cite_cmd = sub.add_parser("cite", help="生成单条脚注")
     cite_cmd.add_argument("--type", required=True, help="文献类型，如 book")

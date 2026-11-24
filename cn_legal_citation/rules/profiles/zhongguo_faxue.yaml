@@ -1,0 +1,7 @@
+name: zhongguo_faxue
+label: "《中国法学》投稿体例（标点方言）"
+description: "参照《中国法学》常见注释标点习惯：全角冒号、全角逗号与中文句号。"
+punctuation:
+  colon: "："
+  comma: "，"
+  period: "。"

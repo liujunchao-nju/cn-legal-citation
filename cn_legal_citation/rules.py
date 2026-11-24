@@ -62,6 +62,21 @@ def _load_from_yaml(directory: pathlib.Path):
     return rules, punctuation
 
 
+def _load_profiles_from_yaml(directory: pathlib.Path) -> dict[str, dict]:
+    profiles_dir = directory / "profiles"
+    profiles: dict[str, dict] = {}
+    if not profiles_dir.is_dir():
+        return profiles
+    for path in sorted(profiles_dir.glob("*.yaml")):
+        with path.open(encoding="utf-8") as fh:
+            doc = yaml.safe_load(fh)
+        if not isinstance(doc, dict):
+            continue
+        name = str(doc.get("name") or path.stem)
+        profiles[name] = doc
+    return profiles
+
+
 def _load_from_json(path: pathlib.Path):
     with path.open(encoding="utf-8") as fh:
         payload = json.load(fh)
@@ -72,14 +87,44 @@ def _load_from_json(path: pathlib.Path):
         _validate(doc, f"{path.name}:{name}")
         doc.setdefault("_file", f"{name}.yaml")
         rules[doc["type"]] = doc
-    return rules, punctuation
+    return rules, punctuation, payload.get("profiles") or {}
 
 
-def load_rules(rules_dir: str | pathlib.Path | None = None):
+def _apply_profile(punctuation: dict, profiles: dict[str, dict], profile: str | None) -> dict:
+    if not profile:
+        return punctuation
+    if profile not in profiles:
+        available = ", ".join(sorted(profiles)) or "(无)"
+        raise RuleError(f"未知的期刊方言 profile: {profile}；可用: {available}")
+    merged = dict(punctuation)
+    merged.update(profiles[profile].get("punctuation") or {})
+    return merged
+
+
+def load_profiles(rules_dir: str | pathlib.Path | None = None) -> dict[str, dict]:
+    """加载全部期刊方言配置，返回 ``{name: profile_dict}``。"""
+    directory = pathlib.Path(rules_dir) if rules_dir else RULES_DIR
+    if yaml is not None and directory.is_dir():
+        profiles = _load_profiles_from_yaml(directory)
+        if profiles:
+            return profiles
+    for candidate in (directory / "rules.json", JSON_RULES):
+        if candidate.is_file():
+            _, _, profiles = _load_from_json(candidate)
+            if profiles:
+                return profiles
+    return {}
+
+
+def available_profiles(rules_dir: str | pathlib.Path | None = None) -> list[str]:
+    return sorted(load_profiles(rules_dir))
+
+
+def load_rules(rules_dir: str | pathlib.Path | None = None, profile: str | None = None):
     """返回 ``(rules, punctuation)``。
 
     rules 形如 ``{"book": {...}, "journal": {...}}``；
-    punctuation 为全局标点配置，可在 rules/index.yaml 中覆盖。
+    punctuation 为全局标点配置，可在 rules/index.yaml 中覆盖，也可由 ``profile`` 覆盖。
 
     优先读取 YAML；YAML 不可用（缺 PyYAML）或目录内没有 YAML 时，
     回退读取同目录的 rules.json，再退回包内自带的 rules.json。
@@ -91,13 +136,14 @@ def load_rules(rules_dir: str | pathlib.Path | None = None):
         if yaml_files:
             rules, punctuation = _load_from_yaml(directory)
             if rules:
-                return rules, punctuation
+                profiles = _load_profiles_from_yaml(directory)
+                return rules, _apply_profile(punctuation, profiles, profile)
 
     for candidate in (directory / "rules.json", JSON_RULES):
         if candidate.is_file():
-            rules, punctuation = _load_from_json(candidate)
+            rules, punctuation, profiles = _load_from_json(candidate)
             if rules:
-                return rules, punctuation
+                return rules, _apply_profile(punctuation, profiles, profile)
 
     raise RuleError(
         f"未能加载规则：{directory} 下既没有 YAML 规则，也没有 rules.json"
@@ -105,9 +151,10 @@ def load_rules(rules_dir: str | pathlib.Path | None = None):
 
 
 def export_rules(target: str | pathlib.Path, rules_dir: str | pathlib.Path | None = None) -> pathlib.Path:
-    """把规则导出为单个 JSON 文件，供免安装环境（如内嵌技能包）使用。"""
+    """把规则与方言导出为单个 JSON 文件，供免安装环境（如内嵌技能包）使用。"""
     rules, punctuation = load_rules(rules_dir)
-    payload = {"punctuation": punctuation, "rules": rules}
+    profiles = load_profiles(rules_dir)
+    payload = {"punctuation": punctuation, "rules": rules, "profiles": profiles}
     path = pathlib.Path(target)
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8") as fh:

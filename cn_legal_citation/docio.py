@@ -189,8 +189,36 @@ def extract_docx(path: str | pathlib.Path) -> list[dict]:
     return entries
 
 
+_RICH_ITALIC_RE = re.compile(r"(?:\*([^*]+)\*|<i>(.*?)</i>)")
+
+
+def _split_rich_runs(text: str) -> list[tuple[str, bool]]:
+    """拆分轻量斜体标记（``*...*`` 或 ``<i>...</i>``），返回 ``[(文本, 是否斜体)]``。"""
+    segments: list[tuple[str, bool]] = []
+    pos = 0
+    for m in _RICH_ITALIC_RE.finditer(text):
+        if m.start() > pos:
+            segments.append((text[pos:m.start()], False))
+        italic_text = m.group(1) if m.group(1) is not None else m.group(2)
+        if italic_text:
+            segments.append((italic_text, True))
+        pos = m.end()
+    if pos < len(text):
+        segments.append((text[pos:], False))
+    return segments or [(text, False)]
+
+
+def _clone_rpr(rpr: ET.Element | None, italic: bool) -> ET.Element | None:
+    if rpr is None and not italic:
+        return None
+    new_rpr = ET.fromstring(ET.tostring(rpr, encoding="unicode")) if rpr is not None else ET.Element(f"{W}rPr")
+    if italic and new_rpr.find(f"{W}i") is None:
+        new_rpr.append(ET.Element(f"{W}i"))
+    return new_rpr
+
+
 def _set_footnote_text(node: ET.Element, text: str) -> bool:
-    """把脚注节点的文字整体替换为 ``text``，保留首个文字 run 的格式。"""
+    """把脚注节点的文字替换为 ``text``，保留首个文字 run 格式并支持斜体片段。"""
     runs = list(node.iter(f"{W}r"))
     targets: list[tuple[ET.Element, ET.Element]] = []
     for run in runs:
@@ -200,22 +228,48 @@ def _set_footnote_text(node: ET.Element, text: str) -> bool:
         return False
 
     first_run, first_t = targets[0]
-    first_t.text = text
+    rich_segments = _split_rich_runs(text)
+
+    first_t.text = rich_segments[0][0]
     first_t.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
+    base_rpr = first_run.find(f"{W}rPr")
+    if rich_segments[0][1]:
+        new_rpr = _clone_rpr(base_rpr, True)
+        if new_rpr is not None:
+            if base_rpr is not None:
+                first_run.remove(base_rpr)
+            first_run.insert(0, new_rpr)
 
     for run, t in targets[1:]:
         run.remove(t)
 
-    # 清掉除首个以外被掏空、只剩下格式的 run，避免产生空节点
+    # 清掉除首个以外被掏空、只剩下格式的 run（保留含 footnoteRef 等特殊节点的 run）
     for run, _ in targets[1:]:
         if not list(run) or all(child.tag == f"{W}rPr" for child in run):
-            parent = None
             for candidate in node.iter():
                 if run in list(candidate):
-                    parent = candidate
+                    candidate.remove(run)
                     break
-            if parent is not None:
-                parent.remove(run)
+
+    # 若存在多个富文本片段（含斜体切换），紧跟 first_run 后依次插入新 run
+    if len(rich_segments) > 1:
+        parent = None
+        for candidate in node.iter():
+            if first_run in list(candidate):
+                parent = candidate
+                break
+        if parent is not None:
+            insert_idx = list(parent).index(first_run) + 1
+            for seg_text, is_italic in rich_segments[1:]:
+                new_run = ET.Element(f"{W}r")
+                new_rpr = _clone_rpr(base_rpr, is_italic)
+                if new_rpr is not None:
+                    new_run.append(new_rpr)
+                new_t = ET.SubElement(new_run, f"{W}t")
+                new_t.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
+                new_t.text = seg_text
+                parent.insert(insert_idx, new_run)
+                insert_idx += 1
     return True
 
 

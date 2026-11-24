@@ -411,3 +411,64 @@ def test_export_and_json_fallback(tmp_path, monkeypatch):
     assert len(rules) >= 60
     assert rules["book"]["segments"]
     assert punctuation["colon"] == ":"
+
+
+# --------------------------------------------------------------------------
+# 八、复合脚注、富文本斜体写回与期刊方言
+# --------------------------------------------------------------------------
+
+
+def test_compound_footnote_check():
+    """复合脚注（分号分隔多条引注）应自动拆解并可拼装渲染。"""
+    compound = (
+        "参见王名扬：《美国行政法》，中国法制出版社1995年版，第18页；"
+        "另见季卫东：《法律程序的意义》，载《中国社会科学》1993年第1期，第83页。"
+    )
+    res = check_one(compound)
+    assert res["type"] == "compound"
+    assert res["status"] in ("style", "diff")
+    assert len(res["sub_results"]) == 2
+    assert "；季卫东:《法律程序的意义》" in res["rendered"]
+
+
+def test_docx_rich_italic_writeback(tmp_path):
+    """DOCX 写回含 *...* 斜体标记的引注时，应拆分为带 <w:i/> 的 run 且文本完整。"""
+    import zipfile
+    from xml.etree import ElementTree as ET
+
+    src = tmp_path / "src.docx"
+    out = tmp_path / "out.docx"
+    make_docx(src, ["placeholder"])
+    rewrite_docx(src, {"1": "See John Doe, *Harvard Law Review*, Vol. 10, p. 12."}, out)
+
+    entries = extract_docx(out)
+    assert entries[0]["text"] == "See John Doe, Harvard Law Review, Vol. 10, p. 12."
+    with zipfile.ZipFile(out) as zf:
+        xml_text = zf.read("word/footnotes.xml").decode("utf-8")
+    root = ET.fromstring(xml_text)
+    ns = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+    italics = [
+        "".join(t.text or "" for t in r.findall(f"{ns}t"))
+        for r in root.iter(f"{ns}r")
+        if r.find(f"{ns}rPr/{ns}i") is not None
+    ]
+    assert "Harvard Law Review" in italics
+
+
+def test_journal_profile_switch():
+    """支持通过 profile 参数切换《法学引注手册》半角与核心期刊全角标点方言。"""
+    from cn_legal_citation import cite
+
+    data = {
+        "authors": ["王名扬"],
+        "title": "美国行政法",
+        "publisher": "中国法制出版社",
+        "year": 1995,
+        "pages": 18,
+    }
+    default_out = cite("book", data)
+    fullwidth_out = cite("book", data, profile="chinese_fullwidth")
+    faxue_out = cite("book", data, profile="faxue_yanjiu")
+    assert default_out == "王名扬:《美国行政法》,中国法制出版社1995年版,第18页。"
+    assert fullwidth_out == "王名扬：《美国行政法》，中国法制出版社1995年版，第18页。"
+    assert faxue_out == fullwidth_out

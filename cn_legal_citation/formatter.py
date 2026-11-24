@@ -92,14 +92,14 @@ def render(rule: dict, data: dict, punctuation: dict) -> str:
     return tidy("".join(parts))
 
 
-def cite(type_name: str, data: dict, rules_dir=None) -> str:
+def cite(type_name: str, data: dict, rules_dir=None, profile: str | None = None) -> str:
     """生成一条脚注。
 
     >>> cite("book", {"authors": ["王名扬"], "title": "美国行政法",
     ...               "publisher": "北京大学出版社", "year": 2007, "pages": 18})
     '王名扬:《美国行政法》,北京大学出版社2007年版,第18页。'
     """
-    rules, punctuation = load_rules(rules_dir)
+    rules, punctuation = load_rules(rules_dir, profile=profile)
     if type_name not in rules:
         raise KeyError(
             f"未知的文献类型: {type_name}；可用类型: {', '.join(sorted(rules))}"
@@ -107,9 +107,9 @@ def cite(type_name: str, data: dict, rules_dir=None) -> str:
     return render(rules[type_name], data, punctuation)
 
 
-def cite_many(items: list[dict], rules_dir=None) -> list[str]:
+def cite_many(items: list[dict], rules_dir=None, profile: str | None = None) -> list[str]:
     """批量生成。每项需含 type 与 data 两个键。"""
-    rules, punctuation = load_rules(rules_dir)
+    rules, punctuation = load_rules(rules_dir, profile=profile)
     results = []
     for item in items:
         type_name = item["type"]

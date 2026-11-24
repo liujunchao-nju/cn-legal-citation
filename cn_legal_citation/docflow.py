@@ -21,12 +21,13 @@ __all__ = [
 ]
 
 
-def check_document(path: str | pathlib.Path, rules_dir=None) -> list[dict]:
+def check_document(path: str | pathlib.Path, rules_dir=None, profile: str | None = None) -> list[dict]:
     """核查整篇文档的脚注。返回带 locator 的核查结果列表。"""
     entries = extract(path)
     results = check_many(
         [{"locator": e["locator"], "text": e["text"]} for e in entries],
         rules_dir,
+        profile=profile,
     )
     for record, entry in zip(results, entries):
         if entry.get("id") is not None:
@@ -36,9 +37,9 @@ def check_document(path: str | pathlib.Path, rules_dir=None) -> list[dict]:
     return results
 
 
-def document_report(path: str | pathlib.Path, rules_dir=None) -> str:
+def document_report(path: str | pathlib.Path, rules_dir=None, profile: str | None = None) -> str:
     """生成整篇文档的核查报告（Markdown）。"""
-    return to_markdown(check_document(path, rules_dir))
+    return to_markdown(check_document(path, rules_dir, profile=profile))
 
 
 def _replacement_key(record: dict) -> str | None:
@@ -54,13 +55,14 @@ def rewrite_document(
     out_path: str | pathlib.Path,
     rules_dir=None,
     only_statuses=FIXABLE,
+    profile: str | None = None,
 ) -> dict:
     """把文档中格式不符的脚注改写为引擎结果，写入副本。
 
     默认只改「可自动改写」的状态（标点需规范化、格式不符）；未解析的
     一律不动 —— 不经确认不替用户猜。
     """
-    results = check_document(path, rules_dir)
+    results = check_document(path, rules_dir, profile=profile)
     replacements: dict[str, str] = {}
     changes: list[dict] = []
 

@@ -1,0 +1,7 @@
+name: faxue_yanjiu
+label: "《法学研究》投稿体例（标点方言）"
+description: "参照《法学研究》常见注释标点习惯：全角冒号、全角逗号与中文句号。"
+punctuation:
+  colon: "："
+  comma: "，"
+  period: "。"

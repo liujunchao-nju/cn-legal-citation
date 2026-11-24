@@ -1,0 +1,7 @@
+name: chinese_fullwidth
+label: "中文全角标点通用式样"
+description: "适用于要求全角标点的中文法学核心期刊与高校学位论文：全角冒号、全角逗号与中文句号。"
+punctuation:
+  colon: "："
+  comma: "，"
+  period: "。"
