@@ -3,8 +3,11 @@
 [![tests](https://github.com/liujunchao-nju/cn-legal-citation/actions/workflows/tests.yml/badge.svg)](https://github.com/liujunchao-nju/cn-legal-citation/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://pypi.org/project/cn-legal-citation/)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-在线引注工坊-8b1e24.svg)](https://liujunchao-nju.github.io/cn-legal-citation/)
 
 按《法学引注手册》（第二版，北京大学出版社 2025 年版）生成、核查、改写中文法学脚注。规则与代码分离，式样写在 YAML 里，改格式不需要动 Python。
+
+> 免安装在线体验：[法学引注工坊（GitHub Pages，纯本地离线运行，零数据上传）](https://liujunchao-nju.github.io/cn-legal-citation/)
 
 ## 两种用法
 
@@ -345,7 +348,7 @@ pip install -e ".[dev]"
 pytest
 ```
 
-每次 push 与 PR 会由 [GitHub Actions](https://github.com/liujunchao-nju/cn-legal-citation/actions/workflows/tests.yml) 在 Python 3.9 / 3.11 / 3.13 上自动复跑这批用例，并执行 CLI 冒烟测试。
+每次 push 与 PR 会由 [GitHub Actions](https://github.com/liujunchao-nju/cn-legal-citation/actions/workflows/tests.yml) 在 Python 3.10 / 3.11 / 3.12 / 3.13 上自动复跑这批用例，并执行 CLI 冒烟测试。
 
 这批用例的作用是防止后续调整规则时把已确认的式样改坏。如果你发现某条式样与目标刊物要求不符，改 YAML 里的 `segments` 即可，测试会明确告诉你改坏了哪一条。
 

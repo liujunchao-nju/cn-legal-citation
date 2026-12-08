@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cn-legal-citation v0.4.0 · 《法学引注手册》（第二版）在线引注工坊</title>
+<style>
+:root {
+  --bg:#faf9f5; --surface:#ffffff; --ink:#14181f; --muted:#525c6a; --line:#e3dfd5;
+  --brand:#8b1e24; --brand-soft:#f9ecec; --accent:#1d4ed8; --ok:#15803d;
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",serif; line-height:1.65; }
+header { border-bottom:1px solid var(--line); background:var(--surface); padding:28px 20px; }
+.wrap { max-width:1080px; margin:0 auto; padding:0 16px; }
+.eyebrow { font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--brand); font-weight:700; font-family:sans-serif; }
+h1 { margin:6px 0 8px; font-size:28px; font-family:"PingFang SC","Microsoft YaHei",sans-serif; }
+.lead { margin:0; color:var(--muted); font-size:15px; font-family:sans-serif; max-width:760px; }
+.badges { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; font-family:sans-serif; }
+.badge { background:var(--brand-soft); color:var(--brand); padding:3px 10px; border-radius:999px; font-size:12px; font-weight:600; }
+.tabs { display:flex; gap:8px; margin:22px 0 16px; flex-wrap:wrap; font-family:sans-serif; }
+.tab { border:1px solid var(--line); background:var(--surface); padding:8px 16px; border-radius:8px; cursor:pointer; font-size:14px; font-weight:600; color:var(--muted); }
+.tab.active { background:var(--brand); color:#fff; border-color:var(--brand); }
+.panel { display:none; }
+.panel.active { display:block; }
+.grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:start; }
+.card { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:16px; font-family:sans-serif; }
+label { display:block; font-size:13px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+input, select, textarea { width:100%; padding:9px 11px; border:1px solid #d4cfc4; border-radius:8px; font-size:14px; font-family:inherit; background:#fff; }
+textarea { min-height:140px; resize:vertical; }
+.result-box { background:#fdfcf9; border:1.5px solid var(--brand); border-radius:10px; padding:16px; font-size:16px; font-family:"Songti SC","SimSun",serif; min-height:68px; word-break:break-word; }
+.row { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+.btn { border:1px solid var(--line); background:var(--surface); color:var(--ink); padding:8px 14px; border-radius:8px; cursor:pointer; font-size:13px; font-weight:600; }
+.btn.primary { background:var(--brand); color:#fff; border-color:var(--brand); }
+.pill { display:inline-block; background:#eef2ff; color:var(--accent); border-radius:6px; padding:2px 8px; margin:3px 6px 3px 0; font-size:13px; }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+th, td { text-align:left; padding:9px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color:var(--muted); font-weight:700; }
+footer { text-align:center; color:var(--muted); font-size:12px; padding:28px 16px; font-family:sans-serif; }
+@media (max-width:760px) { .grid { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="eyebrow">cn-legal-citation v0.4.0 · 纯本地离线引擎演示</div>
+    <h1>《法学引注手册》（第二版）在线引注工坊</h1>
+    <p class="lead">完全在浏览器本地运行，零数据上传。覆盖 69 类文献与 150 条体例，支持 4 套核心期刊标点方言切换、中文法律正文引注扫描与全部规则示例速查。完整 Python 包还支持 Word 页下脚注批改、斜体写回、BibTeX/Zotero/知网导入与 MCP Server。</p>
+    <div class="badges">
+      <span class="badge">69 类文献 / 150 条体例</span>
+      <span class="badge">4 套期刊方言</span>
+      <span class="badge">零数据上传 · 离线可用</span>
+      <span class="badge">MIT Open Source</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('gen', this)">交互式引注生成</button>
+    <button class="tab" onclick="switchTab('scan', this)">正文法条与案号扫描</button>
+    <button class="tab" onclick="switchTab('catalog', this)">69 类规则与示例库</button>
+  </div>
+
+  <section id="tab-gen" class="panel active">
+    <div class="grid">
+      <div class="card">
+        <label for="docType">文献类型</label>
+        <select id="docType" onchange="renderFields()">
+          <option value="book">中文著作（book）</option>
+          <option value="journal">中文期刊论文（journal）</option>
+          <option value="newspaper">中文报纸文章（newspaper）</option>
+          <option value="thesis">学位论文（thesis）</option>
+          <option value="wechat">微信公众号文章（wechat）</option>
+          <option value="legal">法律条文（legal）</option>
+          <option value="case">裁判文书 / 案例库（case）</option>
+          <option value="en_article">英文期刊论文（en_article）</option>
+        </select>
+        <label for="profile">目标期刊标点方言</label>
+        <select id="profile" onchange="updateCitation()"></select>
+        <div id="dynamicFields"></div>
+        <div class="row">
+          <button class="btn" onclick="fillPreset()">填入经典示例</button>
+        </div>
+      </div>
+      <div class="card">
+        <label>规范脚注实时输出</label>
+        <div id="citationOut" class="result-box"></div>
+        <div class="row">
+          <button class="btn primary" onclick="copyCitation(this)">复制脚注</button>
+          <button class="btn" onclick="copyCli(this)">复制 CLI 命令</button>
+        </div>
+        <label style="margin-top:18px;">对应 CLI 调用命令</label>
+        <pre id="cliPreview" style="background:#f4f2ec;padding:12px;border-radius:8px;overflow-x:auto;font-size:12px;"></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-scan" class="panel">
+    <div class="card">
+      <label for="scanInput">粘贴中文法律论文、起诉状或案例分析正文</label>
+      <textarea id="scanInput">依据《民法典》第585条第2款及《公司法》第16条，参照最高人民法院指导性案例27号、人民法院案例库2024-18-2-053-001，以及上海市松江区人民法院（2025）沪0117刑初373号刑事判决书。</textarea>
+      <div class="row"><button class="btn primary" onclick="runScan()">立即扫描抽取</button></div>
+      <div id="scanResult" style="margin-top:16px;"></div>
+    </div>
+  </section>
+
+  <section id="tab-catalog" class="panel">
+    <div class="card">
+      <label for="catSearch">搜索 69 类文献类型、条款依据或示例</label>
+      <input id="catSearch" placeholder="输入关键词，如：日文、白皮书、指导性案例、公众号、en_case..." oninput="renderCatalog()">
+      <div style="overflow-x:auto;margin-top:14px;">
+        <table>
+          <thead><tr><th>类型标识</th><th>名称</th><th>手册依据</th><th>代表示例</th></tr></thead>
+          <tbody id="catBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>cn-legal-citation · 开源仓库 github.com/liujunchao-nju/cn-legal-citation · 本工具仅供学术研究与排版辅助，不构成法律意见。</footer>
+
+<script>
+const DATA = {"version": "0.4.0", "defaultPunct": {"colon": ":", "comma": ",", "period": "。"}, "profiles": {"chinese_fullwidth": {"name": "chinese_fullwidth", "label": "中文全角标点通用式样", "description": "适用于要求全角标点的中文法学核心期刊与高校学位论文：全角冒号、全角逗号与中文句号。", "punctuation": {"colon": "：", "comma": "，", "period": "。"}}, "faxue_yanjiu": {"name": "faxue_yanjiu", "label": "《法学研究》投稿体例（标点方言）", "description": "参照《法学研究》常见注释标点习惯：全角冒号、全角逗号与中文句号。", "punctuation": {"colon": "：", "comma": "，", "period": "。"}}, "handbook_2nd": {"name": "handbook_2nd", "label": "《法学引注手册》（第二版）标准式样", "description": "北京大学出版社 2025 年第二版印刷体例：中文引注使用半角冒号与半角逗号，句末使用中文句号。", "punctuation": {"colon": ":", "comma": ",", "period": "。"}}, "zhongguo_faxue": {"name": "zhongguo_faxue", "label": "《中国法学》投稿体例（标点方言）", "description": "参照《中国法学》常见注释标点习惯：全角冒号、全角逗号与中文句号。", "punctuation": {"colon": "：", "comma": "，", "period": "。"}}}, "catalog": [{"type": "app", "label": "App 文章", "source": "《法学引注手册》(第二版)第 56 条第 4 项", "examples": ["莫纪宏:《论“中国式现代化”的法治保障》,载“学习强国”App2024年6月21日。"]}, {"type": "archive", "label": "档案文献", "source": "《法学引注手册》(第二版)第 65 条", "examples": ["雷经天:《关于边区司法工作检查情形》(1943年9月3日),陕西省档案馆陕甘宁边区高等法院档案,档案号15/149。"]}, {"type": "audiovisual", "label": "音像制品", "source": "《法学引注手册》(第二版)第 58 条。注：手册未给示例，名称的书名号与制作单位、出版时间之间的标点按条款文字推导，如有手册原文示例欢迎提 issue 校正", "examples": ["《行政诉讼法讲义》,中国政法大学法学院制作,2010年。"]}, {"type": "blog", "label": "博客文章", "source": "《法学引注手册》(第二版)第 56 条第 1 项", "examples": ["黄晓磊:《再说博客文章被正式引用》,载科学网博客2012年3月23日,http://blog.sciencenet.cn/blog-111883-550928.html。"]}, {"type": "book", "label": "中文著作", "source": "《法学引注手册》(第二版)第 25-49 条（一般格式第 25 条；作者第 27-36 条；文献名称第 37-40 条；出版信息第 41 条；页码和章节第 48-49 条）", "examples": ["王名扬:《美国行政法》,中国法制出版社1995年版,第18页。", "张新宝:《侵权责任法》(第5版),中国人民大学出版社2020年版,第73-75页。", "高鸿钧、程汉大主编:《英美法原论》,北京大学出版社2013年版,第二章“英美判例法”。", "[美]富勒:《法律的道德性》,郑戈译,商务印书馆2005年版。", "陈卫佐译注:《德国民法典》(第5版),法律出版社2020年版。", "(清)沈家本:《历代刑法考》,邓经元、宇骞点校,中华书局1985年版。", "(宋)王溥:《唐会要》,卷三十九《定格令》,上海古籍出版社2006年版,第825页。", "《论语·述而》", "魏振瀛主编:《民法》(第8版),北京大学出版社、高等教育出版社2021年版。", "[德]哈特穆特·毛雷尔:《行政法学总论》,高家伟译,法律出版社2000年版,第55、64-68页。"]}, {"type": "broadcast", "label": "广播电视节目", "source": "《法学引注手册》(第二版)第 57 条（标明广播电台、电视台和广播电视栏目名称、播出时间；必要时标明主持人；可附链接）", "examples": ["白岩松主持:《新型冠状病毒肺炎,情况如何?》,中央电视台“新闻1+1”栏2020年1月20日播出,http://tv.cctv.com/2020/01/20/VIDECRZF7PWXb80z86QyB0db200120.shtml。"]}, {"type": "case", "label": "司法案例", "source": "《法学引注手册》(第二版)第 87-91 条（一般规范第 87 条、案例名称第 88 条、案号第 89 条、案例来源第 90 条、裁判时间第 91 条）", "examples": ["苏嘉鸿诉中国证监会行政处罚案,北京市高级人民法院(2018)京行终445号行政判决书。", "包郑照等诉苍南县人民政府强制拆除房屋案,浙江省高级人民法院(1988)浙法民上字7号民事判决书。", "田永诉北京科技大学案,北京市海淀区人民法院(1998)海行初字第142号行政判决书。", "榆林市凯奇莱能源投资有限公司诉西安地质矿产勘查开发院合作勘查合同纠纷上诉案,最高人民法院(2011)民一终字第81号民事判决书,2017年12月16日。", "荣宝英诉王阳、永诚财产保险股份有限公司江阴支公司机动车交通事故责任纠纷案,最高人民法院指导案例24号(2014年)。", "陆红霞诉南通市发展和改革委员会政府信息公开答复案,载《最高人民法院公报》2015年第11期。", "车某玲诉朱某芳相邻关系纠纷案,人民法院案例库2024-18-2-053-001。", "谢文彬诉广东省司法厅案,参见李桂茹、孔献之:《七旬律师被判可以执业〈律师法赢了司法部文件〉》,载《中国青年报》2003年6月4日,第7版。", "宁德市大众影院诉宁德地区工商行政管理局行政处罚案,载最高人民法院中国应用法学研究所编:《人民法院案例选(1992-1999年合订本)·行政卷》,中国法制出版社2000年版,案例51。"]}, {"type": "collection", "label": "文集析出文献", "source": "《法学引注手册》(第二版)第 42 条（文集的出版信息）、第 44 条（集刊的出版信息）；示例〔6〕〔7〕", "examples": ["王保树:《股份有限公司机关构造中的董事和董事会》,载梁慧星主编:《民商法论丛》第1卷,法律出版社1994年版,第110页。", "[德]莱纳·沃尔夫:《风险法的风险》,陈霄译,载刘刚编译:《风险规制:德国的理论与实践》,法律出版社2012年版。", "车照:《论国际条约对私人的效力》,载朱晓青、黄列主编:《国际条约与国内法的关系:中德国际条约与国内法关系研讨会论文集》,世界知识出版社2000年版。", "伍跃:《传统中国行政诉讼的一个场景:民告官》,载[日]夫马进编:《中国诉讼社会史研究》,范愉、赵晶等译,浙江大学出版社2019年版。"]}, {"type": "conference", "label": "会议论文", "source": "《法学引注手册》(第二版)第 63 条（注明会议名称、举办单位、时间、地点；年会时间地点可从略）；示例〔15〕", "examples": ["习超:《证券监管有偏私吗?》,清华大学法学院、社会科学学院、数据科学研究院“迈向数据法学”研讨会会议论文,2017年12月23日于北京。", "姜明安:《新时代中国行政法学的转型与使命》,中国法学会行政法学研究会2018年年会论文。", "陈鹏:《基本权利保障中的法律保留:历史变迁与本土建构》,载《第五届中国宪法学青年论坛会议论文集》,2022年8月于苏州大学,第118页。"]}, {"type": "correspondence", "label": "私人通讯", "source": "《法学引注手册》(第二版)第 61 条", "examples": ["王名扬教授给笔者的电子邮件,2002年3月8日。"]}, {"type": "de_article", "label": "德文论文", "source": "《法学引注手册》(第二版)第 124 条", "examples": ["Benjamin Vogel, Rechtsgüterschutz und Normgeltung, ZStW 129 (2017), S. 630.", "Markus Wurdinger, Über Radarwarngeräte und die Zukunft des Europäischen Privatrechts, JuS 2012, S. 238 f.", "Thomas Fischer, Absurdes Spektakel um den Tod, in Die Zeit v. 29. 9. 2015."]}, {"type": "de_book", "label": "德文图书", "source": "《法学引注手册》(第二版)第 123 条；示例〔29〕", "examples": ["Claus Roxin, Strafrecht Allgemeiner Teil, Band I, 4. Aufl., C.H.Beck, 2006, § 15 Rn. 19.", "Ralf Dreier/Stanley L. Paulson (Hrsg.), Gustav Radbruch, Rechtsphilosophie: Studienausgabe, 2. Aufl., C.F. Müller, 2003, S. 181.", "Martin Schwab, in Münchener Kommentar BGB, Band 5, 6. Aufl., C.H.Beck, 2013, § 817 Rn. 9.", "Arthur Kaufmann, Bemerkungen zur Reform des § 218 StGB aus rechtsphilosophischer Sicht, in Jürgen Baumann (Hrsg.), Das Abtreibungsverbot des § 218 StGB, 2. Aufl., Luchterhand, 1972, S. 46 ff.", "Claus-Wilhelm Canaris, Gesamtunwirksamkeit und Teilgültigkeit rechtsgeschäftlicher Regelungen, FS für Steindorff, De Gruyter, 1990, S. 524.", "Jan-Hendrik Hoyer, in beck-online, GROSSKOMMENTAR BGB, C.H.Beck, 01.08.2024, § 256 Rn. 3."]}, {"type": "de_case", "label": "德国法院案例", "source": "《法学引注手册》(第二版)第 126 条", "examples": ["BGH NStZ-RR 1999, 185.", "BGH NJW 2000, 1560 (1562).", "BVerfGE 75, 369 (380).", "BGH NJW 1996, 1467 = BGHZ 132, 119 ff."]}, {"type": "de_law", "label": "德国法律", "source": "《法学引注手册》(第二版)第 125 条", "examples": ["§ 46b III Gesetz über die Entschädigung ehemaliger deutscher Kriegsgefangener (KgfEG) i.d.F. v. 04.02.1987.", "§ 46b I KgfEG.", "Art. 2 II GG.", "§ 58a I Nr. 2 StPO.", "§ 12 HGB i.d.F. v. 28.08.1969.", "§ 241 BGB a.F."]}, {"type": "en_article", "label": "英文学术论文", "source": "《法学引注手册》(第二版)第 100-101、103-105、107 条；示例〔24〕", "examples": ["Charles A. Reich, The New Property, 73 Yale Law Journal 733 (1964).", "Charles A. Reich, The New Property, 73 Yale Law Journal 733, 737-738 (1964).", "Cass R. Sunstein, Interpreting Statutes in the Regulatory State, 103 Harvard Law Review 405 (1989).", "Stephen J. Choi & A. C. Pritchard, Behavioral Economics and the SEC, Stanford Law Review, Vol. 56:1, p. 1-73 (2003)."]}, {"type": "en_book", "label": "英文著作", "source": "《法学引注手册》(第二版)第 102-104、107 条；示例〔26〕", "examples": ["William P. Alford, To Steal a Book Is an Elegant Offense: Intellectual Property Law in Chinese Civilization, Stanford University Press, 1995, p. 98.", "A. V. Dicey, An Introduction to the Study of the Law of the Constitution (10th ed.), Palgrave Macmillan, 1985.", "Bryan A. Garner chief ed., Black's Law Dictionary (12th ed.), Thomson Reuters, 2024.", "Jiurgen Habermas, Between Facts and Norms: Contributions to a Discourse Theory of Law and Democracy, translated by William Rehg, MIT Press, 1996, p. 330-336."]}, {"type": "en_case", "label": "英文案例（美国）", "source": "《法学引注手册》(第二版)第 114 条；示例〔27〕", "examples": ["Chevron U.S.A., Inc. v. Natural Resources Defense Council, Inc., 467 U.S. 837 (1984).", "Natural Resources Defense Council v. Gorsuch, 685 F.2d 718 (D.C. Cir. 1982).", "Roe v. Wade, 410 U.S. 113, 93 S. Ct. 705, 35 L. Ed. 2d 147 (1973).", "United States v. Dino Nastasi et al., No. 3:15-cr-00213-FDW-DCK (W.D. North Carolina)."]}, {"type": "en_case_intl", "label": "英文案例（国际法院与仲裁机构）", "source": "《法学引注手册》(第二版)第 115 条", "examples": ["East Timor (Portugal v. Australia), Judgment, ICJ Reports 1995, para. 29-35.", "East Timor (Portugal v. Australia), ICJ Judgment of 30 June 1995, para. 29-35.", "United States-Measure Affecting Imports of Woven Wool Shirts and Blouses from India, WTO Appellate Body Report, WT/DS/33/AB/R, adopted on 23 May 1997, p. 4.", "Abaclat and Others v. Argentine Republic, ICSID Case No. ARB/07/5, Decision on Jurisdiction and Admissibility of 4 August 2011, para. 50.", "Parti écologiste \"Les Verts\" v. European Parliament, ECJ Case 294/83, [1986] ECR 1339, para. 23."]}, {"type": "en_case_uk", "label": "英文案例（英国）", "source": "《法学引注手册》(第二版)第 113 条", "examples": ["R v. Lord Chancellor, ex parte Witham [1998] QB 575, at 581E (per Laws J.).", "Lloyd v. Google LLC [2019] EWCA Civ 1599, para. 30.", "James Bagg's Case (1615) 11 Co. Rep. 93b, 77 Eng. Rep. 1271.", "Lloyd v. Google LLC [2019] EWCA Civ 1599, [2020] 2 WLR 484."]}, {"type": "en_doc_un", "label": "联合国文件（英文）", "source": "《法学引注手册》(第二版)第 111 条", "examples": ["General Assembly Resolution, Universal Declaration of Human Rights, 217A (III), 10 December 1948.", "Security Council Resolutions, No. 338, 22 October 1973.", "U.N. Secretary-General, An Agenda for Peace: Preventive Diplomacy, Peacemaking and Peace-Keeping, A/47/277, 17 June 1992."]}, {"type": "en_law_eu", "label": "欧盟法律", "source": "《法学引注手册》(第二版)第 110 条", "examples": ["Consolidated Version of the Treaty on European Union [2008] OJ C115/13.", "General Data Protection Regulation, (EU) 2016/679, Art. 60.", "Directive of the European Parliament and of the Council Concerning Certain Aspects of the Organisation of Working Time, 2003/88/EC, https://eur-lex.europa.eu/eli/dir/2003/88/oj."]}, {"type": "en_law_uk", "label": "英国法律", "source": "《法学引注手册》(第二版)第 108 条", "examples": ["Human Rights Act 1998, s. 3(2)(b).", "Penalties for Disorderly Behaviour (Amendment of Minimum Age) Order 2004, SI 2004/3166.", "Law of Property Act 1925, s. 44(1), 37 Hals. Stat. (4th ed.) 139.", "Civil Procedure Rules 1998, s. 5.4C, https://www.legislation.gov.uk/uksi/1998/3132/contents."]}, {"type": "en_law_us", "label": "美国法律", "source": "《法学引注手册》(第二版)第 109 条", "examples": ["Department of Transportation Act, Pub. L. No. 89-670, § 9, 80 Stat. 931, 944-947 (1966).", "Administrative Procedure Act, 5 U.S.C. § 555 (2006).", "Labor Management Relations (Taft-Hartley) Act, § 301(a), 29 U.S.C. § 185(a) (2012)."]}, {"type": "en_online", "label": "英文网络文献", "source": "《法学引注手册》(第二版)第 100 条", "examples": ["Stephen McDonell, When China Began Streaming Trials Online, BBC News (30 September 2016), https://www.bbc.com/news/blogs-china-blog-37515399.", "Members and Observers of the WTO, https://www.wto.org/english/thewto_e/whatis_e/tife/org6_e.htm, visited on 8 October 2024."]}, {"type": "en_periodical", "label": "英文报纸杂志", "source": "《法学引注手册》(第二版)第 106-107 条；示例〔25〕", "examples": ["Louis D. Brandeis, What Publicity Can Do, Harper's Weekly, 20 December 1913, p. 10.", "Andrew Rosenthal, White House Tutors Kremlin in How a Presidency Works, New York Times, 15 June 1990, at A1."]}, {"type": "foreign_law", "label": "外国法律（中文版本）", "source": "《法学引注手册》(第二版)第 84 条；约定俗成的简称（如“美国宪法第十四修正案”）不加书名号，数据中传 plain_name 为 true", "examples": ["英国《1996年仲裁法》。", "美国《统一买卖法》(1906年)。", "美国1906年《统一买卖法》。", "英国《1996年仲裁法》(Arbitration Act 1996)。", "美国宪法第十四修正案。"]}, {"type": "fr_article", "label": "法文论文", "source": "《法学引注手册》(第二版)第 117 条", "examples": ["Frédéric Zenati, Pour une rénovation de la théorie de la propriété, RTD civ. 1993, p. 305 s.", "Guy Canivet, Le Conseil constitutionnel et le contrat, variations sur la \"discretion\", in Mélanges C. Larroumet, 2010, p. 75."]}, {"type": "fr_book", "label": "法文图书", "source": "《法学引注手册》(第二版)第 116 条；示例〔28〕", "examples": ["Jacques Chevallier, L'État de droit, 4° éd., Montchrestien, 2003, p. 16-29.", "Bertrand Ancel et Yves Lequette, Les Grands Arrêts de la jurisprudence française de droit international privé, 5° éd., Dalloz, 2006, p. 197 s.", "Guy Raymond dir., Droit de la consommation, 3° éd., LexisNexis, 2015, p. 556."]}, {"type": "fr_case", "label": "法国法院案例", "source": "《法学引注手册》(第二版)第 120 条", "examples": ["CE, 15 février 2008, Commune de La Londe-les-Maures, req. n°279045.", "Cass. crim., 8 juillet 2015, n° 13-86.267.", "Cour d'appel d'Orléans, Chambre sociale, 23 avril 2015, n° 14/00500.", "CEDH, 8 décembre 2015, n° 60119/12, Z.H. et R.H. contre Suisse.", "CJUE, Grde Ch., 11 novembre 2014, Dano, Aff. C-333/13.", "CIJ, Delimitation maritime en mer Noire (Roumanie c. Ukraine), 3 février 2009, CIJ Recueil 2009, p. 61."]}, {"type": "fr_law", "label": "法国法律", "source": "《法学引注手册》(第二版)第 119 条", "examples": ["C. civ., art. 1832-1.", "C. trav., art. R. 4152-20, al. 2.", "CGCT, art. L. 2121-25 et R. 2121-11.", "Loi n° 2013-403 du 17 mai 2013.", "Ord. n° 2016-307 du 17 mars 2016 portant codification des dispositions relatives à la réutilisation des informations publiques dans le code des relations entre le public et l'administration.", "Décret n° 2016-38 du 17 mars 2016.", "Art. 78 et s. de la Constitution du 24 juin 1793."]}, {"type": "fr_online", "label": "法文网络文献", "source": "《法学引注手册》(第二版)第 121 条", "examples": ["Conseil d'État, Stationnement payant: le Conseil d'État précise le cadre juridique du recours à la géolocalisation des véhicules, 18 novembre 2024, https://www.conseil-etat.fr/actualites/stationnement-payant-le-conseil-d-etat-precise-le-cadre-juridique-du-recours-a-la-geolocalisation-des-vehicules.", "Cécile Ducourtieux, Entre deuil et déni, le scandale des adoptions forcées en Angleterre, Le Monde, 18 juin 2022, modifié le 20 juin 2022, https://www.lemonde.fr/m-le-mag/article/2022/06/18/entre-deuil-et-deni-le-scandale-des-adoptions-forcees-en-angleterre-61309564500055.html.", "Cour de cassation, Comment faire un pourvoi en matière civile?, https://www.courdecassation.fr/mes-demarches/comment-faire-un-pourvoi-en-cassation/comment-faire-un-pourvoi-en-matiere-civile, Consulté le 16 décembre 2024."]}, {"type": "fr_thesis", "label": "法文学位论文", "source": "《法学引注手册》(第二版)第 118 条第 1 项", "examples": ["Daniel Gutmann, Le sentiment d'identité, étude du droit des personnes et de la famille, Thèse Paris II, 2000."]}, {"type": "hk_macau_law", "label": "港澳法律文件", "source": "《法学引注手册》(第二版)第 81 条（香港法律文件）、第 82 条（澳门法律文件）", "examples": ["《刑事上诉规则》(香港法例第221A章),第42(3)条。", "《维护国家安全(中央人民政府驻香港特别行政区维护国家安全公署)规例》,2025年第77号法律公告。", "《澳门特别行政区廉政公署组织法》(第17/2024号法律修改),第4条第8项,https://bo.io.gov.mo/bo/i/2024/35/lei17_en.asp。"]}, {"type": "internal", "label": "内部资料", "source": "《法学引注手册》(第二版)第 62 条（注明文献产生、保管或者公开的时间、地点和方式）", "examples": ["上海市浦东新区人民法院行政审判庭:《2001年行政庭工作总结》。", "全国人大常委会法工委行政诉讼法修改座谈会2009年1月21日,河南大厦(北京)。"]}, {"type": "interview", "label": "访谈", "source": "《法学引注手册》(第二版)第 60 条", "examples": ["笔者与×××访谈,2000年3月22日,《最高人民法院公报》编辑部。", "笔者电话访谈,2001年3月8日。"]}, {"type": "it_book", "label": "意大利文图书", "source": "《法学引注手册》(第二版)第 129 条；示例〔30〕", "examples": ["Angelo Falzea, L'offerta reale e la liberazione coattiva del debitore, Giuffre, 1947, p. 34 s.", "Francesco Antolisei, Manuale di diritto penale, 15 ed., Giuffre, 2008, p. 33.", "Natalino Irti (a cura di), La polemica sui concetti giuridici, Giuffre, 2004, p. 25 ss.", "C. Massimo Bianca, Diritto civile, Il, Il contratto, Giuffre, 2000, p. 551.", "Giuseppe Amadio, Risoluzione per inadempimento e autonomia privata, in Scritti in memoria di Rodolfo Sacco, I, UTET, 2024, p. 55.", "Teodoro Mommsen, Disegno del diritto pubblico romano, trad. it. di Pietro Bonfante, Istituto per gli studi di politica internazionale, 1973, p. 22.", "Riccardo Orestano, voce Azione in generale (storia del problema), in Enciclopedia del diritto, IN, Giuffre, 1959, p. 788."]}, {"type": "it_case", "label": "意大利法院案例", "source": "《法学引注手册》(第二版)第 132 条", "examples": ["Cass. civ., sez. lavoro, 29 maggio 1998, n. 5348.", "App. Napoli, 3 novembre 2008, in Foro it., 2009, I p. 1476 s."]}, {"type": "it_law", "label": "意大利法律", "source": "《法学引注手册》(第二版)第 131 条", "examples": ["D.P.R. 26 luglio 1976, n. 752.", "D.Lgs. 29 marzo 1993, n. 119.", "L. 13 febbraio 2001, n. 45.", "art. 3, comma 2, l. 31 maggio 1995, n. 218."]}, {"type": "it_periodical", "label": "意大利文报刊", "source": "《法学引注手册》(第二版)第 130 条", "examples": ["Aldo Cazzullo, Il ritorno e i motivi, in Corriere della sera, 7 novembre 2024, p. 8.", "Paolo Greco, Sull'ammissione al passivo con riserva di prova nel procedimento fallimentare, in Rivista del diritto commerciale, 1953, II, 4, p. 55."]}, {"type": "it_roman", "label": "罗马法文献", "source": "《法学引注手册》(第二版)第 133 条", "examples": ["Cicero, De Officiis, 3.17.71.", "Gaius Institutiones, 3.97.", "Gai. 3.97.", "C. 1.3.1."]}, {"type": "ja_article", "label": "日文期刊论文", "source": "《法学引注手册》(第二版)第 144 条", "examples": ["於保不二雄「付加物及び物抵当権」民商法29巻5号(1954年)1頁以下。"]}, {"type": "ja_book", "label": "日文图书", "source": "《法学引注手册》(第二版)第 143 条；示例〔32〕", "examples": ["我妻栄『新訂担保物権法(民法講義Ⅲ)』(有斐閣,1971年)50頁。", "我妻栄=有泉亨『民法総論・物権法』(日本評論社,1950年)31頁。", "佐藤英明「一時所得の要件に関する覚書」金子宏ほか編『租税法と市場』(有斐閣,2014年)220頁。"]}, {"type": "ja_case", "label": "日本法院案例", "source": "《法学引注手册》(第二版)第 146 条", "examples": ["大審院1919年3月3日判决,大審院民事判决録25輯356頁。", "最高裁判所1982年7月15日判决,最高裁判所民事判例集36巻6号1113頁。"]}, {"type": "ja_law", "label": "日本法律", "source": "《法学引注手册》(第二版)第 145 条", "examples": ["動産及び債権の譲渡の対抗要件に関する民法の特例に関する法律。", "民法177条。"]}, {"type": "ja_official", "label": "日本官方文件", "source": "《法学引注手册》(第二版)第 147 条", "examples": ["「平成26年版犯罪白書」による。"]}, {"type": "ja_online", "label": "日文网络文献", "source": "《法学引注手册》(第二版)第 148 条", "examples": ["佐藤英明「一時所得の要件に関する覚書」 https://www.example.jp/paper,2024年6月1日。"]}, {"type": "journal", "label": "期刊论文", "source": "《法学引注手册》(第二版)第 43 条（学术期刊的出版信息）、第 45 条（报纸杂志的出版信息）；《法律科学》编辑部 2021 年执行公告第 7 条", "examples": ["季卫东:《法律程序的意义——对中国法制建设的另一种思考》,载《中国社会科学》1993年第1期,第91页。", "崔国斌:《知识产权法官造法批判》,载《中国法学》2006年第1期,第163页。", "王和岩:《邓玉娇案尘埃落定》,载《财经》2009年第13期（2009年6月22日）。", "《台大法学论丛》第47卷第4期（2018年）。", "苏力、于明:《基于中国经验的学术创造——苏力教授访谈》,载《学术月刊》2020年第3期。"]}, {"type": "legal", "label": "法律法规规章", "source": "《法学引注手册》(第二版)第 67-71 条（名称第 67 条、制定机关第 68 条、版本第 69 条、条款序数第 70 条）", "examples": ["《行政处罚法》第32条。", "《民法典》第1224条第1款第2项。", "《刑法》第17条之一。", "《公司法》(2005年修订)第16条。", "公安部《公安机关办理行政案件程序规定》(2006年修订)第9条。", "《行政诉讼法》(1989年)第54条第2项第3目。", "《最高人民法院关于适用〈中华人民共和国刑事诉讼法〉的解释》(法释〔2021〕1号),第100条。", "《全国人民代表大会常务委员会关于严禁卖淫嫖娼的决定》,1991年9月4日第七届全国人大常委会第二十一次会议通过。"]}, {"type": "newspaper", "label": "报纸文章", "source": "《法学引注手册》(第二版)第 45 条（报纸的出版信息注明年、月、日和版面，版面序号前不加\"0\"）；示例〔8〕", "examples": ["何海波:《判决书上网》,载《法制日报》2000年5月21日,第2版。", "李立:《基层依法行政为何缺乏动力》,载《法制日报》2008年1月14日,第8版。", "孙乾:《“民告官”信访案件年超400万件》,载《京华时报》2014年11月5日,第3版。"]}, {"type": "online", "label": "网络文献", "source": "《法学引注手册》(第二版)第 51-55 条（基本格式、上传日期、访问日期、链接）；示例〔12〕", "examples": ["梁秋坪、郝萍:《全国打击治理农村赌博工作现场会召开》,载人民网2024年10月12日,http://society.people.com.cn/n1/2024/1012/c1008-40337761.html。", "任重远:《镇坪强制引产事件终结当事人获七万余元补助》,载财新网,http://china.caixin.com/2012-07-11/100409832.html。", "《被告人李宁、张磊贪污案一审开庭》,载新华网2019年12月31日,http://www.xinhuanet.com/legal/2019-12/31/c_1125406056.htm。", "黄晓磊:《再说博客文章被正式引用》,载科学网博客2012年3月23日,http://blog.sciencenet.cn/blog-111883-550928.html。"]}, {"type": "regulation", "label": "规范性文件", "source": "《法学引注手册》(第二版)第 72-76 条（一般格式第 72 条、制定机关第 73 条、文号第 74 条、分节第 75 条、出处第 76 条）", "examples": ["《最高人民法院关于适用〈中华人民共和国行政诉讼法〉的解释》(法释〔2018〕1号),第100条。", "国务院发布的《打赢蓝天保卫战三年行动计划》(国发〔2018〕22号)。", "《国务院关于在全国建立农村最低生活保障制度的通知》(国发〔2007〕19号),第四节第一小节。", "《国务院关于在全国建立农村最低生活保障制度的通知》,国发〔2007〕19号。", "《司法部关于可否张帖判决书及应注意事项的批复》(1956年8月24日),载中华人民共和国司法部编:《中华人民共和国司法行政历史文件汇编(1950-1985)》,法律出版社1987年版,第655页。", "《中共中央、国务院关于实施就业优先战略促进高质量充分就业的意见》,2024年9月15日,https://www.gov.cn/zhengce/202409/content_6976469.htm。"]}, {"type": "report", "label": "会议报告", "source": "《法学引注手册》(第二版)第 79 条（写明报告人、报告标题、报告日期和会议名称；报告人与标题之间用冒号）", "examples": ["李克强:《政府工作报告》,2023年3月5日在第十四届全国人民代表大会第一次会议上。", "习近平:《高举中国特色社会主义伟大旗帜为全面建设社会主义现代化国家而团结奋斗》,2022年10月16日在中国共产党第二十次全国代表大会上的报告。", "周强(最高人民法院院长):《关于〈中华人民共和国民事诉讼法(修正草案)〉的说明》,2022年12月27日在第十三届全国人大常委会第三十八次会议上,http://www.npc.gov.cn/c2/c30834/202309/t20230906_431582.html。", "李克强:《政府工作报告》,2023年3月5日在第十四届全国人民代表大会第一次会议上,载《国务院公报》2023年第8号。"]}, {"type": "resolution", "label": "会议决议", "source": "《法学引注手册》(第二版)第 78 条（写明决议名称、决议作出时间和决议机关）", "examples": ["《中共中央关于全面推进依法治国若干重大问题的决定》,2014年10月23日中国共产党第十八届中央委员会第四次全体会议通过。", "《中华人民共和国国民经济和社会发展第十四个五年规划和2035年远景目标纲要》,2021年3月11日第十三届全国人民代表大会第四次会议批准。"]}, {"type": "ru_article", "label": "俄文学术论文", "source": "《法学引注手册》(第二版)第 136-137 条", "examples": ["Вадим А. Виноградов, Анализ феномена \"культура отмены\" как инструмента регулирования общественных отношений // Журнал российского права, 2023, No 3, с. 17-30.", "Олег А. Кожевников и Анатолий Т. Карасев, Трансформация конституционных представлений // Вестник Южно-Уральского государственного университета, 2023, No 2, с. 67-73.", "Константин С. Кондратенко, Политическое управление в условиях цифровизации: основания и модели // Траектории политического развития России: институты, проекты, акторы, 2019, с. 26.", "Анатолий В. Ананьев, Хакерская этика и этика научных исследований // Современное состояние и перспективы развития науки и образования, 2022 (2), с. 7-14."]}, {"type": "ru_book", "label": "俄文图书", "source": "《法学引注手册》(第二版)第 135 条；示例〔31〕", "examples": ["Елена А. Дубовицкая, Европейское корпоративное право, Вольтерс Клувер России, 2008, с. 6.", "Альфред Э. Каринский, Введение в специальность \"Юриспруденция\": профессиональная деятельность юриста (2-е издание), Учебник Издательство Проспект, 2015, с. 101-103.", "Иван И. Кравец ред., Государственное право и управление, СПб.: Юридический центр Пресс, 2005, с. 76.", "Алексей А. Сидоров, Владимир В. Кузнецов и др., Уголовное право Российской Федерации, СПб.: Издательство СПбГУ, 2010, с. 456."]}, {"type": "ru_case", "label": "俄罗斯法院案例", "source": "《法学引注手册》(第二版)第 140 条", "examples": ["Петрова против Министерства здравоохранения заявление № 54321/98765, Решение от 10 сентября 2021 года, Официальный вестник судебных решений 2021-Ⅲ.", "Гражданин Смирнов против ООО \"СтройИнвест\", Дело № 24680/13579, Решение от 20 мая 2019 года, Судебные акты и решения 2019, No. 5."]}, {"type": "ru_law", "label": "俄罗斯法律", "source": "《法学引注手册》(第二版)第 139 条", "examples": ["Семейный кодекс Российской Федерации, ст. 16, принят 29 декабря 1995 года, Собрание законодательства Российской Федерации [СЗ РФ].", "Гражданский кодекс Российской Федерации, ст. 3301, принят 30 ноября 1994 года, СЗ РФ."]}, {"type": "ru_online", "label": "俄文网络文献", "source": "《法学引注手册》(第二版)第 141 条", "examples": ["Юлия Л. Яковлева, Пост крушения вертолета Ми-8 в Карелии возбуждено уголовное дело, ФОНТАНКА 2024-02-05, https://www.fontanka.ru/2024/02/05/73195217/.", "Во втором чтении принят законопроект о запрете \"Наливай\" в жилых домах, Государственная Дума 2024-01-31, http://duma.gov.ru/news/58734/."]}, {"type": "ru_periodical", "label": "俄文报刊", "source": "《法学引注手册》(第二版)第 138 条", "examples": ["Ольга М. Игнатова, Юрист Хрусталева разъяснила, могут ли граждане-банкроты выезжать за границу, Российская газета, 06.02.2024.", "Шварцман Валентина, От дисбаланса к диверсификации: эксперты РСПП оценили перспективы российско-индийского экономического сотрудничества, РБК, 31.01.2024, at 01."]}, {"type": "standard", "label": "国家标准", "source": "《法学引注手册》(第二版)第 77 条", "examples": ["国家质量监督检验检疫总局、中国国家标准化管理委员会《信息与文献参考文献著录规则》,GB/T 7714-2015。"]}, {"type": "statistics", "label": "统计数据", "source": "《法学引注手册》(第二版)第 92-94 条", "examples": ["检索北大法宝数据库,在380余万份行政裁判文书中统计\"权利\"与\"职权\"的词频,检索时间为2024年3月,检索范围为国家法律法规数据库中的法律。", "参见孙乾:\"民告官\"信访案件年超400万件,载《京华时报》2014年11月5日,第3版。"]}, {"type": "taiwan_law", "label": "台湾地区法律文件", "source": "《法学引注手册》(第二版)第 83 条", "examples": ["我国台湾地区“民法”。", "我国台湾地区“强制执行法”。"]}, {"type": "thesis", "label": "学位论文", "source": "《法学引注手册》(第二版)第 64 条（标明学位授予单位、答辩年份和学位层级）；示例〔16〕", "examples": ["李松锋:《游走在上帝与凯撒之间——美国宪法第一修正案中的政教关系研究》,中国政法大学2013年博士学位论文,第30页。", "刘俊超:《论个人信息处理的正当性基础》,南京大学法学院2026年硕士学位论文,第33页。"]}, {"type": "treaty", "label": "国际公约（中文版本）", "source": "《法学引注手册》(第二版)第 85 条（无须注明译者和出版信息，必要时括注外文）", "examples": ["联合国《儿童权利公约》。", "《联合国海洋法公约》(United Nations Convention on the Law of the Sea)。"]}, {"type": "un_document", "label": "联合国文件（中文版本）", "source": "《法学引注手册》(第二版)第 86 条", "examples": ["《世界人权宣言》,联合国大会决议,217A(Ⅲ),1948年12月10日通过。", "《全球努力打击恐怖主义的宣言》,联合国安理会决议,S/RES/1377(2001),https://www.un.org/zh/documents/treaty/S-RES-1377-2001。", "《和平纲领:预防性外交、建立和平与维持和平》,联合国秘书长报告,A/47/277,1992年6月17日。"]}, {"type": "website", "label": "网站", "source": "《法学引注手册》(第二版)第 54 条（网页没有上传日期或涉及动态页面时注明访问日期，格式为\"×年×月×日访问\"）；示例〔14〕", "examples": ["法国最高行政法院网站,https://conseil-etat.fr/zh,2024年10月8日访问。", "中国人大网“已结束的征求意见”栏目,http://www.npc.gov.cn/flcaw/more.html,2020年2月28日访问。"]}, {"type": "wechat", "label": "微信公众号文章", "source": "《法学引注手册》(第二版)第 56 条第 3 项（标明作者、文章名、微信公众号名称和上传日期，不要求标注网页链接）；示例〔13〕", "examples": ["刘松山:《失信惩戒立法的三大问题》,载微信公众号“中国法律评论”2019年11月19日。", "贵州省联合调查组:《情况通报》,载微信公众号“贵州发布”2024年6月6日。"]}, {"type": "weibo", "label": "微博", "source": "《法学引注手册》(第二版)第 56 条第 2 项（账号、上传日期和网页链接之间用逗号隔开）", "examples": ["新浪微博xiaolwl,2020年1月31日,https://weibo.com/1139098205/44667685335861595。"]}, {"type": "white_paper", "label": "白皮书", "source": "《法学引注手册》(第二版)第 80 条（标明发布机关、名称、发布日期及官网链接；正式出版的可提供出版信息）", "examples": ["国务院新闻办公室:《新时代的中国网络法治建设》,2023年3月16日发布,https://www.gov.cn/zhengce/2023-03/16/content_5747005.htm。", "最高人民法院:《中国法院的司法改革(2013-2022)》,2023年2月21日发布,人民法院出版社2023年版。"]}]};
+const FORM_DEFS = {
+  book: [
+    ["authors", "作者（多位用逗号隔开）", "王名扬"],
+    ["title", "书名", "美国行政法"],
+    ["edition", "版次（可选，如 第5版）", ""],
+    ["translator", "译者（可选）", ""],
+    ["publisher", "出版社", "中国法制出版社"],
+    ["year", "出版年", "1995"],
+    ["pages", "页码（如 18 或 73-75）", "18"]
+  ],
+  journal: [
+    ["authors", "作者", "季卫东"],
+    ["title", "篇名", "法律程序的意义"],
+    ["journal", "期刊名", "中国社会科学"],
+    ["year", "年份", "1993"],
+    ["issue", "期号", "1"],
+    ["pages", "页码", "83"]
+  ],
+  newspaper: [
+    ["authors", "作者", "何海波"],
+    ["title", "篇名", "判决书上网"],
+    ["newspaper", "报纸名", "法制日报"],
+    ["year", "年", "2000"], ["month", "月", "5"], ["day", "日", "21"], ["page", "版次", "2"]
+  ],
+  thesis: [
+    ["authors", "作者", "李松锋"],
+    ["title", "篇名", "游走在上帝与凯撒之间"],
+    ["school", "授予单位", "中国政法大学"],
+    ["year", "年份", "2013"], ["degree", "学位（博士/硕士）", "博士"], ["pages", "页码", "30"]
+  ],
+  wechat: [
+    ["authors", "作者", "刘松山"],
+    ["title", "篇名", "失信惩戒立法的三大问题"],
+    ["account", "公众号名称", "中国法律评论"],
+    ["year", "年", "2019"], ["month", "月", "11"], ["day", "日", "19"]
+  ],
+  legal: [
+    ["name", "法律名称", "民法典"],
+    ["revision", "修订年份说明（可选，如 2023年修订）", ""],
+    ["article", "条款式（如 第1224条第1款第2项）", "第1224条第1款第2项"]
+  ],
+  case: [
+    ["case_name", "案件名称（可选）", "田永诉北京科技大学案"],
+    ["court", "审判法院", "北京市海淀区人民法院"],
+    ["case_number", "案号", "(1998)海行初字第142号"],
+    ["document_type", "文书类型", "行政判决书"]
+  ],
+  en_article: [
+    ["authors", "Author(s)", "Cass R. Sunstein"],
+    ["title", "Article Title", "Interpreting Statutes in the Regulatory State"],
+    ["journal", "Journal", "Harvard Law Review"],
+    ["volume", "Volume", "103"], ["first_page", "First Page", "405"], ["year", "Year", "1989"]
+  ]
+};
+
+function initProfiles() {
+  const sel = document.getElementById("profile");
+  const keys = Object.keys(DATA.profiles);
+  sel.innerHTML = keys.map(k => `<option value="${k}">${DATA.profiles[k].label || k} (${k})</option>`).join("");
+  if (keys.includes("handbook_2nd")) sel.value = "handbook_2nd";
+}
+
+function switchTab(id, btn) {
+  document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById("tab-" + id).classList.add("active");
+}
+
+function renderFields() {
+  const t = document.getElementById("docType").value;
+  const defs = FORM_DEFS[t] || [];
+  document.getElementById("dynamicFields").innerHTML = defs.map(([k, lbl, v]) =>
+    `<label for="f_${k}">${lbl}</label><input id="f_${k}" value="${v}" oninput="updateCitation()">`
+  ).join("");
+  updateCitation();
+}
+
+function fillPreset() { renderFields(); }
+
+function val(k) { const el = document.getElementById("f_" + k); return el ? el.value.trim() : ""; }
+
+function updateCitation() {
+  const t = document.getElementById("docType").value;
+  const profKey = document.getElementById("profile").value;
+  const p = Object.assign({}, DATA.defaultPunct, (DATA.profiles[profKey] || {}).punctuation || {});
+  const c = p.colon || ":", m = p.comma || ",", d = p.period || "。";
+  let out = "";
+  const payload = {};
+  (FORM_DEFS[t] || []).forEach(([k]) => {
+    const v = val(k);
+    if (!v) return;
+    payload[k] = k === "authors" ? v.split(/[,，、]/).map(s => s.trim()).filter(Boolean) : (/^\d+$/.test(v) ? Number(v) : v);
+  });
+  const authors = (payload.authors || []);
+  const authStr = authors.length > 3 ? authors[0] + "等" : authors.join("、");
+  if (t === "book") {
+    out = `${authStr ? authStr + c : ""}《${val("title")}》${val("edition") ? "(" + val("edition") + ")" : ""}`
+      + `${val("translator") ? m + val("translator") + "译" : ""}`
+      + `${val("publisher") || val("year") ? m + val("publisher") + (val("year") ? val("year") + "年版" : "") : ""}`
+      + `${val("pages") ? m + "第" + val("pages") + "页" : ""}${d}`;
+  } else if (t === "journal") {
+    out = `${authStr ? authStr + c : ""}《${val("title")}》${m}载《${val("journal")}》${val("year")}年第${val("issue")}期`
+      + `${val("pages") ? m + "第" + val("pages") + "页" : ""}${d}`;
+  } else if (t === "newspaper") {
+    out = `${authStr ? authStr + c : ""}《${val("title")}》${m}载《${val("newspaper")}》${val("year")}年${val("month")}月${val("day")}日`
+      + `${val("page") ? m + "第" + val("page") + "版" : ""}${d}`;
+  } else if (t === "thesis") {
+    out = `${authStr ? authStr + c : ""}《${val("title")}》${m}${val("school")}${val("year")}年${val("degree")}学位论文`
+      + `${val("pages") ? m + "第" + val("pages") + "页" : ""}${d}`;
+  } else if (t === "wechat") {
+    out = `${authStr ? authStr + c : ""}《${val("title")}》${m}载微信公众号“${val("account")}”${val("year")}年${val("month")}月${val("day")}日${d}`;
+  } else if (t === "legal") {
+    out = `《${val("name")}》${val("revision") ? "(" + val("revision") + ")" : ""}${val("article")}${d}`;
+  } else if (t === "case") {
+    out = `${val("case_name") ? val("case_name") + m : ""}${val("court")}${val("case_number")}${val("document_type")}${d}`;
+  } else if (t === "en_article") {
+    out = `${authors.join(", ")}, ${val("title")}, ${val("volume")} ${val("journal")} ${val("first_page")} (${val("year")}).`;
+  }
+  document.getElementById("citationOut").textContent = out;
+  document.getElementById("cliPreview").textContent =
+    `python -m cn_legal_citation --profile ${profKey} cite --type ${t} --data '${JSON.stringify(payload)}'`;
+}
+
+function copyCitation(btn) {
+  navigator.clipboard?.writeText(document.getElementById("citationOut").textContent);
+  btn.textContent = "已复制"; setTimeout(() => btn.textContent = "复制脚注", 1200);
+}
+function copyCli(btn) {
+  navigator.clipboard?.writeText(document.getElementById("cliPreview").textContent);
+  btn.textContent = "已复制"; setTimeout(() => btn.textContent = "复制 CLI 命令", 1200);
+}
+
+function runScan() {
+  const text = document.getElementById("scanInput").value;
+  const statutes = [...new Set([...text.matchAll(/《([^》]{2,40})》\s*第([零一二三四五六七八九十百千0-9]+条(?:之[一二三四五六七八九十]+)?(?:第[零一二三四五六七八九十0-9]+款)?(?:第[零一二三四五六七八九十0-9]+项)?)/g)].map(m => `《${m[1]}》第${m[2]}`))];
+  const cases = [...new Set([...text.matchAll(/[（(]\d{4}[）)][\u4e00-\u9fff0-9]{1,12}?(?:刑|民|行|执|赔|知|破|海|仲|再|监|复|申|终|初|特)[\u4e00-\u9fff]{0,6}?第?\d+号/g)].map(m => m[0]))];
+  const guiding = [...new Set([...text.matchAll(/(?:最高人民法院|最高人民检察院)?指导性?案例\s*第?\s*\d+\s*号/g)].map(m => m[0]))];
+  const dbIds = [...new Set([...text.matchAll(/(?<!\d)(\d{4}-\d{2}-\d-\d{3}-\d{3})(?!\d)/g)].map(m => m[1]))];
+  const block = (title, arr) => `<div style="margin-bottom:12px;"><strong>${title} (${arr.length})</strong><div>${arr.length ? arr.map(x => `<span class="pill">${x}</span>`).join("") : '<span style="color:#64748b">未检出</span>'}</div></div>`;
+  document.getElementById("scanResult").innerHTML = block("法律条文", statutes) + block("裁判文书案号", cases) + block("指导性案例", guiding) + block("人民法院案例库编号", dbIds);
+}
+
+function renderCatalog() {
+  const q = (document.getElementById("catSearch").value || "").trim().toLowerCase();
+  const rows = DATA.catalog.filter(item => !q || JSON.stringify(item).toLowerCase().includes(q));
+  document.getElementById("catBody").innerHTML = rows.map(item =>
+    `<tr><td><code>${item.type}</code></td><td>${item.label}</td><td>${item.source}</td><td>${(item.examples[0] || "-").replace(/</g,"&lt;")}</td></tr>`
+  ).join("");
+}
+
+initProfiles();
+renderFields();
+runScan();
+renderCatalog();
+</script>
+</body>
+</html>
