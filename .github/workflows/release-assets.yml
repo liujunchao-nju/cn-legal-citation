@@ -1,0 +1,38 @@
+name: Release Skill Asset
+
+on:
+  release:
+    types: [published]
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to attach skill zip"
+        required: true
+        default: "v0.4.0"
+
+permissions:
+  contents: write
+
+jobs:
+  attach-skill:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install package
+        run: python -m pip install -e .
+      - name: Build offline skill zip and run self-check
+        run: |
+          python tools/build_skill.py --target "$RUNNER_TEMP/skill"
+          python "$RUNNER_TEMP/skill/scripts/selfcheck.py"
+      - name: Upload skill zip to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ github.event.inputs.tag || github.event.release.tag_name || github.ref_name }}"
+          gh release upload "$TAG" dist/cn-legal-citation-skill-*.zip --clobber
