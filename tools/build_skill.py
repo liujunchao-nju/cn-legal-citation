@@ -64,6 +64,12 @@ def build(target: pathlib.Path, clean: bool = True, refs: bool = True) -> pathli
         shutil.copy2(path, vendor / path.name)
     for path in sorted((PACKAGE / "rules").glob("*.yaml")):
         shutil.copy2(path, rules_dir / path.name)
+    profiles_src = PACKAGE / "rules" / "profiles"
+    if profiles_src.is_dir():
+        profiles_dst = rules_dir / "profiles"
+        profiles_dst.mkdir(parents=True, exist_ok=True)
+        for path in sorted(profiles_src.glob("*.yaml")):
+            shutil.copy2(path, profiles_dst / path.name)
 
     # 3. 导出 JSON 规则（免 PyYAML 环境的回退）
     export_rules(vendor / "rules.json")

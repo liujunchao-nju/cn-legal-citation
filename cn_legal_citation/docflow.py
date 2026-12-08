@@ -10,13 +10,14 @@ from __future__ import annotations
 
 import pathlib
 
-from .checker import FIXABLE, check_many, summarize, to_markdown
+from .checker import FIXABLE, check_many, summarize, to_html, to_markdown
 from .docio import DocError, extract, rewrite
 
 __all__ = [
     "check_document",
     "rewrite_document",
     "document_report",
+    "document_report_html",
     "change_table",
 ]
 
@@ -40,6 +41,12 @@ def check_document(path: str | pathlib.Path, rules_dir=None, profile: str | None
 def document_report(path: str | pathlib.Path, rules_dir=None, profile: str | None = None) -> str:
     """生成整篇文档的核查报告（Markdown）。"""
     return to_markdown(check_document(path, rules_dir, profile=profile))
+
+
+def document_report_html(path: str | pathlib.Path, rules_dir=None, profile: str | None = None) -> str:
+    """生成整篇文档的离线交互式 HTML 核查报告。"""
+    p = pathlib.Path(path)
+    return to_html(check_document(p, rules_dir, profile=profile), title=f"脚注核查报告：{p.name}")
 
 
 def _replacement_key(record: dict) -> str | None:

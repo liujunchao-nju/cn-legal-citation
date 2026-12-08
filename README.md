@@ -27,11 +27,16 @@ python scripts/selfcheck.py     # 先自检，确认技能完好
 
 ## 与市面工具的区别
 
-- **确定性输出。** 同样输入永远得到同样结果，221 项测试覆盖，可回归、可 CI。不依赖大模型现场生成，不会出现"这次对下次错"。
-- **能核查已有文档。** 不只是生成新脚注：可以读一篇写好的论文，逐条判断每个脚注是否合规，输出问题清单，再另存一份改好的副本。这一点是纯提示词方案做不到的。
-- **规则即数据。** 式样在 YAML 里，程序可读、可校验、可扩展；不是给 AI 看的一段提示词。
-- **覆盖完整。** 69 种文献类型，覆盖《法学引注手册》第二版全部 150 条，含英法德意俄日六种外文和港澳台、国际组织文件。
-- **零重依赖。** 只依赖 PyYAML（技能形态连这个都不需要，改用内置 JSON 规则）。
+| 维度 | cn-legal-citation (v0.4) | Zotero + CSL 样式库 | 纯 LLM 提示词方案 |
+|---|---|---|---|
+| 确定性复现 | 100% 确定性（232 项自动化回归测试） | 确定性 | 不可复现、易幻觉 |
+| 审计与批改已有论文 | 支持 `.docx` 页下脚注与 `.md` 核查/改写 | 仅能从题录库生成 | 易改坏正文或漏改 |
+| 期刊方言一键切换 | 内置 `handbook_2nd` / `chinese_fullwidth` / `faxue_yanjiu` / `zhongguo_faxue` | 需切换整套 CSL 文件 | 易漏标点 |
+| 复合脚注与富文本斜体 | 分号自动拆解复核 + DOCX 原生 `<w:i/>` 斜体写回 | 依赖 Word 插件 | 仅输出纯文本 |
+| 题录互通 | 原生导入 BibTeX / CSL-JSON（Zotero）/ RIS（知网） | 原生支持 | 需人工转述 |
+| 再次引用与悬空检查 | 自动解析「同上注 / 同前注〔N〕」并查悬空交叉引用 | 支持同前注，不查手写旧稿 | 易算错编号 |
+| AI Agent 协议接入 | 内置零依赖 MCP Server（7 个工具）+ 离线 Agent Skill | 无 | 仅对话 |
+| 性能与依赖 | 进程内规则缓存，单次渲染 <0.1ms，仅依赖 `PyYAML` | 依赖桌面客户端与插件 | 依赖云端 API |
 
 ## 安装
 
@@ -54,11 +59,27 @@ python -m cn_legal_citation types
 # 查看某一类型的规则依据、说明与示例
 python -m cn_legal_citation show --type case
 
+# 列出全部期刊方言（半角标准版 / 中文全角 / 法学研究 / 中国法学）
+python -m cn_legal_citation profiles
+
+# 按目标期刊方言生成脚注
+python -m cn_legal_citation --profile faxue_yanjiu cite --type book --file examples/book.json
+
 # 单条生成
 python -m cn_legal_citation cite --type book --file examples/book.json
 
 # 批量生成
 python -m cn_legal_citation batch --file examples/samples.json
+
+# 导入 Zotero CSL-JSON / 知网 RIS / BibTeX 直接转规范脚注
+python -m cn_legal_citation import --file refs.bib
+python -m cn_legal_citation --profile chinese_fullwidth import --file zotero.json
+
+# 解析整篇论文的「同上注 / 同前注〔N〕」并检查悬空引用
+python -m cn_legal_citation resolve --file 论文.docx
+
+# 从中文法律正文中扫描抽取法条、案号、指导性案例与案例库编号
+python -m cn_legal_citation scan --file 论文.md
 ```
 
 也可以直接传 JSON 字符串。Git Bash / macOS：
@@ -89,11 +110,12 @@ python -m cn_legal_citation cite --type book --data '{\"authors\":[\"王名扬\"
 # 提取脚注（先确认文档里是真脚注）
 python -m cn_legal_citation doc-extract --file 论文.docx
 
-# 整篇核查，输出报告
+# 整篇核查，输出 Markdown 或离线交互式 HTML 报告
 python -m cn_legal_citation doc-check --file 论文.docx --out 核查报告.md
+python -m cn_legal_citation doc-check --file 论文.docx --format html --out 核查报告.html
 
-# 批量改写：另存副本，原件不动，附变更对照表
-python -m cn_legal_citation doc-rewrite --file 论文.docx --out 论文_已规范.docx --table 变更对照.md
+# 批量改写（支持复合脚注拆解、期刊方言切换与英文 *斜体* 原生 <w:i/> 写回）
+python -m cn_legal_citation --profile faxue_yanjiu doc-rewrite --file 论文.docx --out 论文_已规范.docx --table 变更对照.md
 ```
 
 核查把每条脚注分成四类：
@@ -128,6 +150,21 @@ python -m cn_legal_citation check --file footnotes.txt
 解析采用「规则匹配优先，认不出就如实返回未解析」的策略，覆盖中文常见类型
 （图书、期刊、报纸、文集、判例、法条、网络文献、公众号等）与英文著作论文。
 法、德、意、俄、日文献体例复杂，本版不做规则解析，交由使用者补字段。
+
+### MCP Server 接入（Claude Desktop / Cursor / Windsurf / Codex）
+
+内置零第三方依赖的 JSON-RPC 2.0 stdio MCP Server，暴露 `cite_format`、`cite_parse`、`cite_check`、`cite_import`、`cite_resolve_sequence`、`cite_scan_text`、`cite_list_types` 七个工具：
+
+```json
+{
+  "mcpServers": {
+    "cn-legal-citation": {
+      "command": "python",
+      "args": ["-m", "cn_legal_citation", "mcp"]
+    }
+  }
+}
+```
 
 ### Python API
 
@@ -301,7 +338,7 @@ python tools/build_skill.py
 
 式样以《法学引注手册》（第二版，北京大学出版社 2025 年版）为准，条文共 150 条。每个规则文件的 `source` 字段都写明了依据条款。
 
-测试包含 221 个用例，其中 32 条直接取自手册第二版「示例」部分的公开示例，作为回归基准：
+测试包含 232 个用例（启用进程内 mtime 规则缓存，全套测试运行低于 2 秒），其中 32 条直接取自手册第二版「示例」部分的公开示例，作为回归基准：
 
 ```bash
 pip install -e ".[dev]"
@@ -327,7 +364,7 @@ pytest
 
 以下几项尚未实现，欢迎提 issue 或 PR：
 
-1. **斜体与小型大写字母无法表达。** 手册要求英文文章名、图书名用斜体，本项目输出纯文本，不携带格式信息。若需在 Word 中保留斜体，请在文档中自行设置。
+1. **DOCX 富文本斜体与小型大写字母**：DOCX 写回已支持把 `*斜体*` / `<i>斜体</i>` 自动拆分为带 `<w:i/>` 的原生斜体 run；纯文本终端输出与 Markdown 仅保留标记，小型大写字母仍需在排版软件中按刊物要求微调。
 2. **脚注编号**不在本工具职责内。编号方式（全文连续还是每页重新起算）由各刊物自定，本工具只生成脚注文本本身。
 3. **音频与视频的具体栏目写法**：手册第 57、58 条只给出文字性要求，未附完整示例，本项目的式样按条款文字推导，如与手册原文有出入欢迎指正。
 4. **裁判文书案号**支持字典与字符串两种输入，但不校验案号本身的真实性。引用前请自行核对。
@@ -337,7 +374,7 @@ pytest
 
 ## 免责声明
 
-本项目是学习方法论与工具实践的产物，不构成法律意见，也不保证输出符合任何特定刊物的审稿要求。引用前请自行核对条文、案号与文献信息；正式投稿前请按目标刊物的最新要求复核一遍。
+详见根目录 [DISCLAIMER.md](DISCLAIMER.md)。本项目是学习方法论与工具实践的产物，不构成法律意见，也不保证输出符合任何特定刊物的审稿要求。引用前请自行核对条文、案号与文献信息；正式投稿前请按目标刊物的最新要求复核一遍。
 
 ## English
 

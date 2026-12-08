@@ -9,11 +9,14 @@ import argparse
 import json
 import sys
 
-from .checker import check_many, summarize, to_markdown
-from .docflow import change_table, document_report, rewrite_document
+from .checker import check_many, summarize, to_html, to_markdown
+from .docflow import change_table, document_report, document_report_html, rewrite_document
 from .docio import DocError, extract
 from .formatter import cite, cite_many
+from .importers import import_and_cite
+from .mcp_server import serve_stdio
 from .parser import parse_one
+from .resolver import extract_inline_citations, resolve_sequence
 from .rules import export_rules, load_profiles, load_rules
 
 __all__ = ["main"]
@@ -157,7 +160,10 @@ def _cmd_doc_extract(args) -> int:
 
 
 def _cmd_doc_check(args) -> int:
-    report = document_report(args.file, args.rules, profile=args.profile)
+    if getattr(args, "format", "md") == "html":
+        report = document_report_html(args.file, args.rules, profile=args.profile)
+    else:
+        report = document_report(args.file, args.rules, profile=args.profile)
     if args.out:
         with open(args.out, "w", encoding="utf-8") as fh:
             fh.write(report)
@@ -165,6 +171,65 @@ def _cmd_doc_check(args) -> int:
     else:
         print(report)
     return 0
+
+
+def _cmd_import(args) -> int:
+    with open(args.file, encoding="utf-8") as fh:
+        raw = fh.read()
+    items = import_and_cite(
+        raw,
+        fmt=args.format,
+        filename=args.file,
+        rules_dir=args.rules,
+        profile=args.profile,
+    )
+    if args.json:
+        print(json.dumps(items, ensure_ascii=False, indent=2))
+        return 0
+    for item in items:
+        print(item["citation"])
+    return 0
+
+
+def _cmd_resolve(args) -> int:
+    if args.file.lower().endswith((".docx", ".md", ".markdown")):
+        lines = [e["text"] for e in extract(args.file)]
+    else:
+        lines = _read_lines(args.file)
+    res = resolve_sequence(lines, rules_dir=args.rules, profile=args.profile)
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+    print(f"脚注总数 {res['total']}，首次引用 {res['first_count']}，可简写再次引用 {res['repeat_count']}，交叉引用异常 {len(res['issues'])}")
+    for item in res["items"]:
+        tag = {"first": "首引", "consecutive": "同上注", "repeat": "同前注", "short_ref": "简写", "unparsed": "未解析"}.get(item["kind"], item["kind"])
+        print(f"  [{item['index']}] ({tag}) {item['short_form']}")
+    for issue in res["issues"]:
+        print(f"  [异常] {issue['message']}")
+    return 1 if res["issues"] else 0
+
+
+def _cmd_scan(args) -> int:
+    with open(args.file, encoding="utf-8") as fh:
+        text = fh.read()
+    res = extract_inline_citations(text)
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+    print(f"共检出 {res['total']} 处法律引注（法条 {len(res['statutes'])} / 案号 {len(res['cases'])} / 指导性案例 {len(res['guiding_cases'])} / 案例库 {len(res['case_db_ids'])}）")
+    for s in res["statutes"]:
+        print(f"  [法条 第{s['line']}行] {s['raw']}")
+    for c in res["cases"]:
+        print(f"  [案号 第{c['line']}行] {c['case_number']}")
+    for g in res["guiding_cases"]:
+        print(f"  [指导案例 第{g['line']}行] {g['raw']}")
+    for d in res["case_db_ids"]:
+        print(f"  [案例库 第{d['line']}行] {d['database_number']}")
+    return 0
+
+
+def _cmd_mcp(args) -> int:
+    return serve_stdio()
 
 
 def _cmd_doc_rewrite(args) -> int:
@@ -255,6 +320,7 @@ def main(argv=None) -> int:
 
     doc_check = sub.add_parser("doc-check", help="核查整篇文档的脚注")
     doc_check.add_argument("--file", required=True, help=".md 或 .docx")
+    doc_check.add_argument("--format", choices=["md", "html"], default="md", help="报告输出格式（md 或离线 html）")
     doc_check.add_argument("--out", help="报告输出路径，缺省打印到屏幕")
     doc_check.set_defaults(func=_cmd_doc_check)
 
@@ -265,6 +331,24 @@ def main(argv=None) -> int:
     doc_rewrite.add_argument("--out", required=True, help="输出副本路径，不得与原件相同")
     doc_rewrite.add_argument("--table", help="改动对照表输出路径")
     doc_rewrite.set_defaults(func=_cmd_doc_rewrite)
+
+    import_cmd = sub.add_parser("import", help="导入 BibTeX / CSL-JSON / RIS 题录并生成脚注")
+    import_cmd.add_argument("--file", required=True, help=".bib / .json / .ris 题录文件")
+    import_cmd.add_argument("--format", choices=["auto", "bibtex", "csl", "ris"], default="auto")
+    import_cmd.add_argument("--json", action="store_true", help="输出结构化 JSON")
+    import_cmd.set_defaults(func=_cmd_import)
+
+    resolve_cmd = sub.add_parser("resolve", help="解析脚注序列的再次引用（同上注/同前注）并检测悬空引用")
+    resolve_cmd.add_argument("--file", required=True, help="每行一条脚注的文本文件，或 .md / .docx")
+    resolve_cmd.add_argument("--json", action="store_true", help="输出 JSON")
+    resolve_cmd.set_defaults(func=_cmd_resolve)
+
+    scan_cmd = sub.add_parser("scan", help="从中文法律正文中扫描抽取法条、案号与案例库编号")
+    scan_cmd.add_argument("--file", required=True, help="待扫描文本或 Markdown 文件")
+    scan_cmd.add_argument("--json", action="store_true", help="输出 JSON")
+    scan_cmd.set_defaults(func=_cmd_scan)
+
+    sub.add_parser("mcp", help="启动零依赖 MCP Server（JSON-RPC 2.0 over stdio）").set_defaults(func=_cmd_mcp)
 
     args = parser.parse_args(argv)
     return args.func(args)

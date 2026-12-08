@@ -14,8 +14,10 @@ import pathlib
 
 try:  # PyYAML 为可选依赖：缺失时回退 JSON 规则
     import yaml
+    _YAML_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 except ImportError:  # pragma: no cover - 取决于运行环境
     yaml = None
+    _YAML_LOADER = None
 
 PACKAGE_DIR = pathlib.Path(__file__).resolve().parent
 RULES_DIR = PACKAGE_DIR / "rules"
@@ -28,6 +30,37 @@ DEFAULT_PUNCTUATION = {
 }
 
 REQUIRED_RULE_KEYS = ("type", "label", "segments")
+
+# 进程内规则缓存：按 (目录解析路径, 是否启用YAML, 文件 mtime 指纹) 缓存，避免每次 cite() 重复读盘解析 70+ 个 YAML
+_YAML_RULES_CACHE: dict[tuple, tuple[dict[str, dict], dict, dict[str, dict]]] = {}
+_JSON_RULES_CACHE: dict[tuple, tuple[dict[str, dict], dict, dict[str, dict]]] = {}
+
+
+def clear_cache() -> None:
+    """清空规则与方言内存缓存（测试或热更新规则文件后调用）。"""
+    _YAML_RULES_CACHE.clear()
+    _JSON_RULES_CACHE.clear()
+
+
+def _yaml_load(stream):
+    return yaml.load(stream, Loader=_YAML_LOADER)
+
+
+def _dir_fingerprint(directory: pathlib.Path) -> tuple[tuple[str, int], ...]:
+    items: list[tuple[str, int]] = []
+    for path in sorted(directory.glob("*.yaml")):
+        try:
+            items.append((path.name, path.stat().st_mtime_ns))
+        except OSError:
+            continue
+    profiles_dir = directory / "profiles"
+    if profiles_dir.is_dir():
+        for path in sorted(profiles_dir.glob("*.yaml")):
+            try:
+                items.append((f"profiles/{path.name}", path.stat().st_mtime_ns))
+            except OSError:
+                continue
+    return tuple(items)
 
 
 class RuleError(ValueError):
@@ -50,7 +83,7 @@ def _load_from_yaml(directory: pathlib.Path):
     punctuation = dict(DEFAULT_PUNCTUATION)
     for path in sorted(directory.glob("*.yaml")):
         with path.open(encoding="utf-8") as fh:
-            doc = yaml.safe_load(fh)
+            doc = _yaml_load(fh)
         if not isinstance(doc, dict):
             raise RuleError(f"{path.name} 内容必须是映射")
         if path.stem == "index":
@@ -69,7 +102,7 @@ def _load_profiles_from_yaml(directory: pathlib.Path) -> dict[str, dict]:
         return profiles
     for path in sorted(profiles_dir.glob("*.yaml")):
         with path.open(encoding="utf-8") as fh:
-            doc = yaml.safe_load(fh)
+            doc = _yaml_load(fh)
         if not isinstance(doc, dict):
             continue
         name = str(doc.get("name") or path.stem)
@@ -77,17 +110,42 @@ def _load_profiles_from_yaml(directory: pathlib.Path) -> dict[str, dict]:
     return profiles
 
 
+def _load_yaml_bundle(directory: pathlib.Path):
+    resolved = directory.resolve()
+    fp = _dir_fingerprint(resolved)
+    key = (str(resolved), fp)
+    cached = _YAML_RULES_CACHE.get(key)
+    if cached is not None:
+        return cached
+    rules, punctuation = _load_from_yaml(resolved)
+    profiles = _load_profiles_from_yaml(resolved)
+    bundle = (rules, punctuation, profiles)
+    _YAML_RULES_CACHE[key] = bundle
+    return bundle
+
+
 def _load_from_json(path: pathlib.Path):
-    with path.open(encoding="utf-8") as fh:
+    resolved = path.resolve()
+    try:
+        mtime = resolved.stat().st_mtime_ns
+    except OSError:
+        mtime = 0
+    key = (str(resolved), mtime)
+    cached = _JSON_RULES_CACHE.get(key)
+    if cached is not None:
+        return cached
+    with resolved.open(encoding="utf-8") as fh:
         payload = json.load(fh)
     punctuation = dict(DEFAULT_PUNCTUATION)
     punctuation.update(payload.get("punctuation") or {})
     rules: dict[str, dict] = {}
     for name, doc in (payload.get("rules") or {}).items():
-        _validate(doc, f"{path.name}:{name}")
+        _validate(doc, f"{resolved.name}:{name}")
         doc.setdefault("_file", f"{name}.yaml")
         rules[doc["type"]] = doc
-    return rules, punctuation, payload.get("profiles") or {}
+    bundle = (rules, punctuation, payload.get("profiles") or {})
+    _JSON_RULES_CACHE[key] = bundle
+    return bundle
 
 
 def _apply_profile(punctuation: dict, profiles: dict[str, dict], profile: str | None) -> dict:
@@ -105,7 +163,7 @@ def load_profiles(rules_dir: str | pathlib.Path | None = None) -> dict[str, dict
     """加载全部期刊方言配置，返回 ``{name: profile_dict}``。"""
     directory = pathlib.Path(rules_dir) if rules_dir else RULES_DIR
     if yaml is not None and directory.is_dir():
-        profiles = _load_profiles_from_yaml(directory)
+        _, _, profiles = _load_yaml_bundle(directory)
         if profiles:
             return profiles
     for candidate in (directory / "rules.json", JSON_RULES):
@@ -132,18 +190,15 @@ def load_rules(rules_dir: str | pathlib.Path | None = None, profile: str | None 
     directory = pathlib.Path(rules_dir) if rules_dir else RULES_DIR
 
     if yaml is not None and directory.is_dir():
-        yaml_files = sorted(directory.glob("*.yaml"))
-        if yaml_files:
-            rules, punctuation = _load_from_yaml(directory)
-            if rules:
-                profiles = _load_profiles_from_yaml(directory)
-                return rules, _apply_profile(punctuation, profiles, profile)
+        rules, punctuation, profiles = _load_yaml_bundle(directory)
+        if rules:
+            return rules, _apply_profile(dict(punctuation), profiles, profile)
 
     for candidate in (directory / "rules.json", JSON_RULES):
         if candidate.is_file():
             rules, punctuation, profiles = _load_from_json(candidate)
             if rules:
-                return rules, _apply_profile(punctuation, profiles, profile)
+                return rules, _apply_profile(dict(punctuation), profiles, profile)
 
     raise RuleError(
         f"未能加载规则：{directory} 下既没有 YAML 规则，也没有 rules.json"

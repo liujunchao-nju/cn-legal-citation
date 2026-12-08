@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from .checker import check_many, check_one, summarize, to_markdown
-from .docflow import check_document, document_report, rewrite_document
+from .checker import check_many, check_one, summarize, to_html, to_markdown
+from .docflow import check_document, document_report, document_report_html, rewrite_document
 from .docio import (
     extract,
     extract_docx,
@@ -13,17 +13,22 @@ from .docio import (
     rewrite_markdown,
 )
 from .formatter import cite, cite_many, render
+from .importers import import_and_cite, import_references, parse_bibtex, parse_csl_json, parse_ris
 from .parser import parse, parse_one
-from .rules import available_types, export_rules, load_rules
+from .resolver import extract_inline_citations, resolve_sequence
+from .rules import available_profiles, available_types, clear_cache, export_rules, load_profiles, load_rules
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 __all__ = [
     "cite",
     "cite_many",
     "render",
     "load_rules",
+    "load_profiles",
     "available_types",
+    "available_profiles",
+    "clear_cache",
     "export_rules",
     "parse",
     "parse_one",
@@ -31,8 +36,10 @@ __all__ = [
     "check_many",
     "summarize",
     "to_markdown",
+    "to_html",
     "check_document",
     "document_report",
+    "document_report_html",
     "rewrite_document",
     "extract",
     "extract_docx",
@@ -40,5 +47,12 @@ __all__ = [
     "rewrite",
     "rewrite_docx",
     "rewrite_markdown",
+    "parse_bibtex",
+    "parse_csl_json",
+    "parse_ris",
+    "import_references",
+    "import_and_cite",
+    "resolve_sequence",
+    "extract_inline_citations",
     "__version__",
 ]

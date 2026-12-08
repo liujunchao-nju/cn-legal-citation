@@ -31,7 +31,9 @@ jobs:
       - name: Smoke test the CLI
         run: |
           python -m cn_legal_citation types
+          python -m cn_legal_citation profiles
           python -m cn_legal_citation cite --type book --file examples/book.json
+          python -m cn_legal_citation --profile faxue_yanjiu cite --type book --file examples/book.json
           python -m cn_legal_citation batch --file examples/samples.json
           python -m cn_legal_citation parse --text "王名扬:《美国行政法》,中国法制出版社1995年版,第18页。"
           python -m cn_legal_citation check --text "张新宝:《侵权责任法》,中国人民大学出版社2020年版。"

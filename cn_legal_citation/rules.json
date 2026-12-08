@@ -1,0 +1,5029 @@
+{
+  "profiles": {
+    "chinese_fullwidth": {
+      "description": "适用于要求全角标点的中文法学核心期刊与高校学位论文：全角冒号、全角逗号与中文句号。",
+      "label": "中文全角标点通用式样",
+      "name": "chinese_fullwidth",
+      "punctuation": {
+        "colon": "：",
+        "comma": "，",
+        "period": "。"
+      }
+    },
+    "faxue_yanjiu": {
+      "description": "参照《法学研究》常见注释标点习惯：全角冒号、全角逗号与中文句号。",
+      "label": "《法学研究》投稿体例（标点方言）",
+      "name": "faxue_yanjiu",
+      "punctuation": {
+        "colon": "：",
+        "comma": "，",
+        "period": "。"
+      }
+    },
+    "handbook_2nd": {
+      "description": "北京大学出版社 2025 年第二版印刷体例：中文引注使用半角冒号与半角逗号，句末使用中文句号。",
+      "label": "《法学引注手册》（第二版）标准式样",
+      "name": "handbook_2nd",
+      "punctuation": {
+        "colon": ":",
+        "comma": ",",
+        "period": "。"
+      }
+    },
+    "zhongguo_faxue": {
+      "description": "参照《中国法学》常见注释标点习惯：全角冒号、全角逗号与中文句号。",
+      "label": "《中国法学》投稿体例（标点方言）",
+      "name": "zhongguo_faxue",
+      "punctuation": {
+        "colon": "：",
+        "comma": "，",
+        "period": "。"
+      }
+    }
+  },
+  "punctuation": {
+    "colon": ":",
+    "comma": ",",
+    "period": "。"
+  },
+  "rules": {
+    "app": {
+      "_file": "app.yaml",
+      "description": "App 上发布的文章，标明 App 名称和上传日期",
+      "examples": [
+        "莫纪宏:《论“中国式现代化”的法治保障》,载“学习强国”App2024年6月21日。"
+      ],
+      "fields": {
+        "app": {
+          "type": "plain"
+        },
+        "authors": {
+          "options": {
+            "max_before_et_al": 3
+          },
+          "type": "author_list"
+        },
+        "date": {
+          "from": [
+            "year",
+            "month",
+            "day"
+          ],
+          "type": "date_cn"
+        },
+        "day": {
+          "type": "plain"
+        },
+        "month": {
+          "type": "plain"
+        },
+        "title": {
+          "type": "plain"
+        },
+        "year": {
+          "type": "plain"
+        }
+      },
+      "label": "App 文章",
+      "segments": [
+        {
+          "requires": [
+            "authors"
+          ],
+          "text": "{authors}{colon}"
+        },
+        {
+          "requires": [
+            "title"
+          ],
+          "text": "《{title}》"
+        },
+        {
+          "requires": [
+            "app"
+          ],
+          "text": "{comma}载“{app}”App{date}"
+        },
+        {
+          "text": "。"
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 56 条第 4 项",
+      "type": "app"
+    },
+    "archive": {
+      "_file": "archive.yaml",
+      "description": "档案文献，标明作者、文献名称、形成时间、保管机构、档案编号",
+      "examples": [
+        "雷经天:《关于边区司法工作检查情形》(1943年9月3日),陕西省档案馆陕甘宁边区高等法院档案,档案号15/149。"
+      ],
+      "fields": {
+        "archive_note": {
+          "type": "plain"
+        },
+        "archive_number": {
+          "type": "plain"
+        },
+        "authors": {
+          "options": {
+            "max_before_et_al": 3
+          },
+          "type": "author_list"
+        },
+        "date": {
+          "type": "plain"
+        },
+        "repository": {
+          "type": "plain"
+        },
+        "title": {
+          "type": "plain"
+        }
+      },
+      "label": "档案文献",
+      "segments": [
+        {
+          "requires": [
+            "authors"
+          ],
+          "text": "{authors}{colon}"
+        },
+        {
+          "requires": [
+            "title"
+          ],
+          "text": "《{title}》"
+        },
+        {
+          "requires": [
+            "date"
+          ],
+          "text": "({date})"
+        },
+        {
+          "requires": [
+            "repository"
+          ],
+          "text": "{comma}{repository}{archive_note}"
+        },
+        {
+          "requires": [
+            "archive_number"
+          ],
+          "text": "{comma}档案号{archive_number}"
+        },
+        {
+          "text": "。"
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 65 条",
+      "type": "archive"
+    },
+    "audiovisual": {
+      "_file": "audiovisual.yaml",
+      "description": "CD、DVD 等介质的音像制品，标明名称、制作单位和出版时间",
+      "examples": [
+        "《行政诉讼法讲义》,中国政法大学法学院制作,2010年。"
+      ],
+      "fields": {
+        "name": {
+          "type": "plain"
+        },
+        "producer": {
+          "type": "plain"
+        },
+        "year": {
+          "type": "plain"
+        }
+      },
+      "label": "音像制品",
+      "segments": [
+        {
+          "requires": [
+            "name"
+          ],
+          "text": "《{name}》"
+        },
+        {
+          "requires": [
+            "producer"
+          ],
+          "text": "{comma}{producer}制作"
+        },
+        {
+          "requires": [
+            "year"
+          ],
+          "text": "{comma}{year}年"
+        },
+        {
+          "text": "。"
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 58 条。注：手册未给示例，名称的书名号与制作单位、出版时间之间的标点按条款文字推导，如有手册原文示例欢迎提 issue 校正",
+      "type": "audiovisual"
+    },
+    "blog": {
+      "_file": "blog.yaml",
+      "description": "博客上发布的文章，标明作者、文章名、博客名称、上传日期和网页链接",
+      "examples": [
+        "黄晓磊:《再说博客文章被正式引用》,载科学网博客2012年3月23日,http://blog.sciencenet.cn/blog-111883-550928.html。"
+      ],
+      "fields": {
+        "authors": {
+          "options": {
+            "max_before_et_al": 3
+          },
+          "type": "author_list"
+        },
+        "blog": {
+          "type": "plain"
+        },
+        "date": {
+          "from": [
+            "year",
+            "month",
+            "day"
+          ],
+          "type": "date_cn"
+        },
+        "day": {
+          "type": "plain"
+        },
+        "month": {
+          "type": "plain"
+        },
+        "title": {
+          "type": "plain"
+        },
+        "url": {
+          "type": "plain"
+        },
+        "year": {
+          "type": "plain"
+        }
+      },
+      "label": "博客文章",
+      "segments": [
+        {
+          "requires": [
+            "authors"
+          ],
+          "text": "{authors}{colon}"
+        },
+        {
+          "requires": [
+            "title"
+          ],
+          "text": "《{title}》"
+        },
+        {
+          "requires": [
+            "blog"
+          ],
+          "text": "{comma}载{blog}{date}"
+        },
+        {
+          "requires": [
+            "url"
+          ],
+          "text": "{comma}{url}"
+        },
+        {
+          "text": "。"
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 56 条第 1 项",
+      "type": "blog"
+    },
+    "book": {
+      "_file": "book.yaml",
+      "description": "专著、教材、译著、编著、古籍等纸质图书",
+      "examples": [
+        "王名扬:《美国行政法》,中国法制出版社1995年版,第18页。",
+        "张新宝:《侵权责任法》(第5版),中国人民大学出版社2020年版,第73-75页。",
+        "高鸿钧、程汉大主编:《英美法原论》,北京大学出版社2013年版,第二章“英美判例法”。",
+        "[美]富勒:《法律的道德性》,郑戈译,商务印书馆2005年版。",
+        "陈卫佐译注:《德国民法典》(第5版),法律出版社2020年版。",
+        "(清)沈家本:《历代刑法考》,邓经元、宇骞点校,中华书局1985年版。",
+        "(宋)王溥:《唐会要》,卷三十九《定格令》,上海古籍出版社2006年版,第825页。",
+        "《论语·述而》",
+        "魏振瀛主编:《民法》(第8版),北京大学出版社、高等教育出版社2021年版。",
+        "[德]哈特穆特·毛雷尔:《行政法学总论》,高家伟译,法律出版社2000年版,第55、64-68页。"
+      ],
+      "fields": {
+        "authors": {
+          "options": {
+            "max_before_et_al": 3
+          },
+          "type": "author_list"
+        },
+        "authorship": {
+          "type": "authorship"
+        },
+        "collator": {
+          "type": "plain"
+        },
+        "container_title": {
+          "type": "plain"
+        },
+        "edition": {
+          "type": "edition"
+        },
+        "page_note": {
+          "type": "plain"
+        },
+        "pages": {
+          "type": "page_range"
+        },
+        "publisher": {
+          "type": "publisher_year"
+        },
+        "tail_period": {
+          "type": "tail_period"
+        },
+        "title": {
+          "type": "plain"
+        },
+        "translator": {
+          "type": "translator"
+        },
+        "volume_note": {
+          "type": "plain"
+        }
+      },
+      "label": "中文著作",
+      "segments": [
+        {
+          "requires": [
+            "authors"
+          ],
+          "text": "{authors}{authorship}{colon}"
+        },
+        {
+          "requires": [
+            "title"
+          ],
+          "text": "《{title}》"
+        },
+        {
+          "requires": [
+            "container_title"
+          ],
+          "text": "{comma}载《{container_title}》"
+        },
+        {
+          "requires": [
+            "edition"
+          ],
+          "text": "{edition}"
+        },
+        {
+          "requires": [
+            "translator"
+          ],
+          "text": "{comma}{translator}"
+        },
+        {
+          "requires": [
+            "collator"
+          ],
+          "text": "{comma}{collator}"
+        },
+        {
+          "requires": [
+            "volume_note"
+          ],
+          "text": "{comma}{volume_note}"
+        },
+        {
+          "requires": [
+            "publisher"
+          ],
+          "text": "{comma}{publisher}"
+        },
+        {
+          "requires": [
+            "pages"
+          ],
+          "text": "{comma}{pages}{page_note}"
+        },
+        {
+          "requires": [
+            "tail_period"
+          ],
+          "text": "{tail_period}"
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 25-49 条（一般格式第 25 条；作者第 27-36 条；文献名称第 37-40 条；出版信息第 41 条；页码和章节第 48-49 条）",
+      "type": "book"
+    },
+    "broadcast": {
+      "_file": "broadcast.yaml",
+      "description": "广播电台、电视台的节目，标明栏目名称与播出时间",
+      "examples": [
+        "白岩松主持:《新型冠状病毒肺炎,情况如何?》,中央电视台“新闻1+1”栏2020年1月20日播出,http://tv.cctv.com/2020/01/20/VIDECRZF7PWXb80z86QyB0db200120.shtml。"
+      ],
+      "fields": {
+        "column": {
+          "type": "plain"
+        },
+        "date": {
+          "from": [
+            "year",
+            "month",
+            "day"
+          ],
+          "type": "date_cn"
+        },
+        "day": {
+          "type": "plain"
+        },
+        "host": {
+          "type": "plain"
+        },
+        "month": {
+          "type": "plain"
+        },
+        "station": {
+          "type": "plain"
+        },
+        "title": {
+          "type": "plain"
+        },
+        "url": {
+          "type": "plain"
+        },
+        "year": {
+          "type": "plain"
+        }
+      },
+      "label": "广播电视节目",
+      "segments": [
+        {
+          "requires": [
+            "host"
+          ],
+          "text": "{host}主持:"
+        },
+        {
+          "requires": [
+            "title"
+          ],
+          "text": "《{title}》"
+        },
+        {
+          "requires": [
+            "station"
+          ],
+          "text": "{comma}{station}“{column}”栏"
+        },
+        {
+          "requires": [
+            "date"
+          ],
+          "text": "{date}播出"
+        },
+        {
+          "requires": [
+            "url"
+          ],
+          "text": "{comma}{url}"
+        },
+        {
+          "text": "。"
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 57 条（标明广播电台、电视台和广播电视栏目名称、播出时间；必要时标明主持人；可附链接）",
+      "type": "broadcast"
+    },
+    "case": {
+      "_file": "case.yaml",
+      "description": "裁判文书、指导性案例、公报案例、人民法院案例库案例、媒体报道与案例选编",
+      "examples": [
+        "苏嘉鸿诉中国证监会行政处罚案,北京市高级人民法院(2018)京行终445号行政判决书。",
+        "包郑照等诉苍南县人民政府强制拆除房屋案,浙江省高级人民法院(1988)浙法民上字7号民事判决书。",
+        "田永诉北京科技大学案,北京市海淀区人民法院(1998)海行初字第142号行政判决书。",
+        "榆林市凯奇莱能源投资有限公司诉西安地质矿产勘查开发院合作勘查合同纠纷上诉案,最高人民法院(2011)民一终字第81号民事判决书,2017年12月16日。",
+        "荣宝英诉王阳、永诚财产保险股份有限公司江阴支公司机动车交通事故责任纠纷案,最高人民法院指导案例24号(2014年)。",
+        "陆红霞诉南通市发展和改革委员会政府信息公开答复案,载《最高人民法院公报》2015年第11期。",
+        "车某玲诉朱某芳相邻关系纠纷案,人民法院案例库2024-18-2-053-001。",
+        "谢文彬诉广东省司法厅案,参见李桂茹、孔献之:《七旬律师被判可以执业〈律师法赢了司法部文件〉》,载《中国青年报》2003年6月4日,第7版。",
+        "宁德市大众影院诉宁德地区工商行政管理局行政处罚案,载最高人民法院中国应用法学研究所编:《人民法院案例选(1992-1999年合订本)·行政卷》,中国法制出版社2000年版,案例51。"
+      ],
+      "fields": {
+        "case_name": {
+          "type": "plain"
+        },
+        "case_no": {
+          "type": "plain"
+        },
+        "case_number": {
+          "type": "case_number"
+        },
+        "compilation_publisher": {
+          "type": "plain"
+        },
+        "compilation_title": {
+          "type": "plain"
+        },
+        "compilation_year": {
+          "type": "plain"
+        },
+        "compiler": {
+          "type": "plain"
+        },
+        "court": {
+          "type": "plain"
+        },
+        "database_number": {
+          "type": "plain"
+        },
+        "day": {
+          "type": "plain"
+        },
+        "document_type": {
+          "type": "plain"
+        },
+        "gazette_issue": {
+          "type": "plain"
+        },
+        "gazette_year": {
+          "type": "plain"
+        },
+        "guiding_no": {
+          "type": "plain"
+        },
+        "guiding_organ": {
+          "type": "plain"
+        },
+        "guiding_year": {
+          "type": "plain"
+        },
+        "judgment_date": {
+          "from": [
+            "year",
+            "month",
+            "day"
+          ],
+          "type": "date_cn"
+        },
+        "month": {
+          "type": "plain"
+        },
+        "report_author": {
+          "type": "plain"
+        },
+        "report_date": {
+          "type": "plain"
+        },
+        "report_newspaper": {
+          "type": "plain"
+        },
+        "report_page": {
+          "type": "plain"
+        },
+        "report_title": {
+          "type": "plain"
+        },
+        "year": {
+          "type": "plain"
+        }
+      },
+      "label": "司法案例",
+      "segments": [
+        {
+          "requires": [
+            "case_name"
+          ],
+          "text": "{case_name}"
+        },
+        {
+          "requires": [
+            "court",
+            "case_number"
+          ],
+          "text": "{comma}{court}{case_number}{document_type}"
+        },
+        {
+          "requires": [
+            "gazette_year",
+            "gazette_issue"
+          ],
+          "text": "{comma}载《最高人民法院公报》{gazette_year}年第{gazette_issue}期"
+        },
+        {
+          "requires": [
+            "guiding_organ",
+            "guiding_no"
+          ],
+          "text": "{comma}{guiding_organ}指导案例{guiding_no}号({guiding_year}年)"
+        },
+        {
+          "requires": [
+            "database_number"
+          ],
+          "text": "{comma}人民法院案例库{database_number}"
+        },
+        {
+          "requires": [
+            "report_author",
+            "report_title",
+            "report_newspaper",
+            "report_date"
+          ],
+          "text": "{comma}参见{report_author}{colon}《{report_title}》,载《{report_newspaper}》{report_date},第{report_page}版"
+        },
+        {
+          "requires": [
+            "compiler",
+            "compilation_title"
+          ],
+          "text": "{comma}载{compiler}编:《{compilation_title}》,{compilation_publisher}{compilation_year}年版,案例{case_no}"
+        },
+        {
+          "requires": [
+            "judgment_date"
+          ],
+          "text": "{comma}{judgment_date}"
+        },
+        {
+          "text": "。"
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 87-91 条（一般规范第 87 条、案例名称第 88 条、案号第 89 条、案例来源第 90 条、裁判时间第 91 条）",
+      "type": "case"
+    },
+    "collection": {
+      "_file": "collection.yaml",
+      "description": "收录于论文集、集刊、丛书中的单篇文献；文集有译者的标注在文集名之后",
+      "examples": [
+        "王保树:《股份有限公司机关构造中的董事和董事会》,载梁慧星主编:《民商法论丛》第1卷,法律出版社1994年版,第110页。",
+        "[德]莱纳·沃尔夫:《风险法的风险》,陈霄译,载刘刚编译:《风险规制:德国的理论与实践》,法律出版社2012年版。",
+        "车照:《论国际条约对私人的效力》,载朱晓青、黄列主编:《国际条约与国内法的关系:中德国际条约与国内法关系研讨会论文集》,世界知识出版社2000年版。",
+        "伍跃:《传统中国行政诉讼的一个场景:民告官》,载[日]夫马进编:《中国诉讼社会史研究》,范愉、赵晶等译,浙江大学出版社2019年版。"
+      ],
+      "fields": {
+        "authors": {
+          "options": {
+            "max_before_et_al": 3
+          },
+          "type": "author_list"
+        },
+        "authorship": {
+          "type": "authorship"
+        },
+        "container_title": {
+          "type": "plain"
+        },
+        "container_translator": {
+          "type": "translator"
+        },
+        "editor": {
+          "type": "plain"
+        },
+        "editor_role": {
+          "type": "authorship"
+        },
+        "pages": {
+          "type": "page_range"
+        },
+        "publisher": {
+          "type": "publisher_year"
+        },
+        "title": {
+          "type": "plain"
+        },
+        "translator": {
+          "type": "translator"
+        },
+        "volume": {
+          "type": "plain"
+        },
+        "year": {
+          "type": "plain"
+        }
+      },
+      "label": "文集析出文献",
+      "segments": [
+        {
+          "requires": [
+            "authors"
+          ],
+          "text": "{authors}{authorship}{colon}"
+        },
+        {
+          "requires": [
+            "title"
+          ],
+          "text": "《{title}》"
+        },
+        {
+          "requires": [
+            "translator"
+          ],
+          "text": "{comma}{translator}"
+        },
+        {
+          "requires": [
+            "editor",
+            "container_title"
+          ],
+          "text": "{comma}载{editor}{editor_role}{colon}《{container_title}》"
+        },
+        {
+          "requires": [
+            "container_translator"
+          ],
+          "text": "{comma}{container_translator}"
+        },
+        {
+          "requires": [
+            "volume"
+          ],
+          "text": "第{volume}卷"
+        },
+        {
+          "requires": [
+            "publisher"
+          ],
+          "text": "{comma}{publisher}"
+        },
+        {
+          "requires": [
+            "pages"
+          ],
+          "text": "{comma}{pages}"
+        },
+        {
+          "text": "。"
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 42 条（文集的出版信息）、第 44 条（集刊的出版信息）；示例〔6〕〔7〕",
+      "type": "collection"
+    },
+    "conference": {
+      "_file": "conference.yaml",
+      "description": "未发表的会议论文；已发表的会议论文应引用发表版本",
+      "examples": [
+        "习超:《证券监管有偏私吗?》,清华大学法学院、社会科学学院、数据科学研究院“迈向数据法学”研讨会会议论文,2017年12月23日于北京。",
+        "姜明安:《新时代中国行政法学的转型与使命》,中国法学会行政法学研究会2018年年会论文。",
+        "陈鹏:《基本权利保障中的法律保留:历史变迁与本土建构》,载《第五届中国宪法学青年论坛会议论文集》,2022年8月于苏州大学,第118页。"
+      ],
+      "fields": {
+        "authors": {
+          "options": {
+            "max_before_et_al": 3
+          },
+          "type": "author_list"
+        },
+        "date": {
+          "from": [
+            "year",
+            "month",
+            "day"
+          ],
+          "type": "date_cn"
+        },
+        "day": {
+          "type": "plain"
+        },
+        "meeting_info": {
+          "type": "plain"
+        },
+        "month": {
+          "type": "plain"
+        },
+        "pages": {
+          "type": "page_range"
+        },
+        "place": {
+          "type": "plain"
+        },
+        "published_in": {
+          "type": "plain"
+        },
+        "title": {
+          "type": "plain"
+        },
+        "year": {
+          "type": "plain"
+        }
+      },
+      "label": "会议论文",
+      "segments": [
+        {
+          "requires": [
+            "authors"
+          ],
+          "text": "{authors}{colon}"
+        },
+        {
+          "requires": [
+            "title"
+          ],
+          "text": "《{title}》"
+        },
+        {
+          "requires": [
+            "published_in"
+          ],
+          "text": "{comma}载《{published_in}》"
+        },
+        {
+          "requires": [
+            "meeting_info"
+          ],
+          "text": "{comma}{meeting_info}"
+        },
+        {
+          "requires": [
+            "date",
+            "place"
+          ],
+          "text": "{comma}{date}于{place}"
+        },
+        {
+          "absent": [
+            "place"
+          ],
+          "requires": [
+            "date"
+          ],
+          "text": "{comma}{date}"
+        },
+        {
+          "requires": [
+            "pages"
+          ],
+          "text": "{comma}{pages}"
+        },
+        {
+          "text": "。"
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 63 条（注明会议名称、举办单位、时间、地点；年会时间地点可从略）；示例〔15〕",
+      "type": "conference"
+    },
+    "correspondence": {
+      "_file": "correspondence.yaml",
+      "description": "私人通讯的引用，应征得对方同意并标明通讯方式和通讯时间",
+      "examples": [
+        "王名扬教授给笔者的电子邮件,2002年3月8日。"
+      ],
+      "fields": {
+        "date": {
+          "from": [
+            "year",
+            "month",
+            "day"
+          ],
+          "type": "date_cn"
+        },
+        "day": {
+          "type": "plain"
+        },
+        "description": {
+          "type": "plain"
+        },
+        "month": {
+          "type": "plain"
+        },
+        "year": {
+          "type": "plain"
+        }
+      },
+      "label": "私人通讯",
+      "segments": [
+        {
+          "requires": [
+            "description"
+          ],
+          "text": "{description}"
+        },
+        {
+          "requires": [
+            "date"
+          ],
+          "text": "{comma}{date}"
+        },
+        {
+          "text": "。"
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 61 条",
+      "type": "correspondence"
+    },
+    "de_article": {
+      "_file": "de_article.yaml",
+      "description": "德文学术期刊与报纸杂志文章。期刊名可写惯用缩写，出版日期按日月年顺序",
+      "examples": [
+        "Benjamin Vogel, Rechtsgüterschutz und Normgeltung, ZStW 129 (2017), S. 630.",
+        "Markus Wurdinger, Über Radarwarngeräte und die Zukunft des Europäischen Privatrechts, JuS 2012, S. 238 f.",
+        "Thomas Fischer, Absurdes Spektakel um den Tod, in Die Zeit v. 29. 9. 2015."
+      ],
+      "fields": {
+        "authors": {
+          "options": {
+            "et_al": " u.a.",
+            "max_before_et_al": 3,
+            "sep": "/"
+          },
+          "type": "author_list"
+        },
+        "container": {
+          "type": "plain"
+        },
+        "journal": {
+          "type": "plain"
+        },
+        "page": {
+          "type": "plain"
+        },
+        "title": {
+          "type": "plain"
+        }
+      },
+      "label": "德文论文",
+      "segments": [
+        {
+          "requires": [
+            "authors"
+          ],
+          "text": "{authors}, "
+        },
+        {
+          "requires": [
+            "title"
+          ],
+          "text": "{title}, "
+        },
+        {
+          "requires": [
+            "container"
+          ],
+          "text": ", {container}"
+        },
+        {
+          "requires": [
+            "journal"
+          ],
+          "text": ", {journal}"
+        },
+        {
+          "requires": [
+            "page"
+          ],
+          "text": ", {page}"
+        },
+        {
+          "text": "."
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 124 条",
+      "type": "de_article"
+    },
+    "de_book": {
+      "_file": "de_book.yaml",
+      "description": "德文专著、教科书、法律评注与汇编文章。评注用 in 引领，祝贺文集缩写为 FS",
+      "examples": [
+        "Claus Roxin, Strafrecht Allgemeiner Teil, Band I, 4. Aufl., C.H.Beck, 2006, § 15 Rn. 19.",
+        "Ralf Dreier/Stanley L. Paulson (Hrsg.), Gustav Radbruch, Rechtsphilosophie: Studienausgabe, 2. Aufl., C.F. Müller, 2003, S. 181.",
+        "Martin Schwab, in Münchener Kommentar BGB, Band 5, 6. Aufl., C.H.Beck, 2013, § 817 Rn. 9.",
+        "Arthur Kaufmann, Bemerkungen zur Reform des § 218 StGB aus rechtsphilosophischer Sicht, in Jürgen Baumann (Hrsg.), Das Abtreibungsverbot des § 218 StGB, 2. Aufl., Luchterhand, 1972, S. 46 ff.",
+        "Claus-Wilhelm Canaris, Gesamtunwirksamkeit und Teilgültigkeit rechtsgeschäftlicher Regelungen, FS für Steindorff, De Gruyter, 1990, S. 524.",
+        "Jan-Hendrik Hoyer, in beck-online, GROSSKOMMENTAR BGB, C.H.Beck, 01.08.2024, § 256 Rn. 3."
+      ],
+      "fields": {
+        "authors": {
+          "options": {
+            "et_al": " u.a.",
+            "max_before_et_al": 3,
+            "sep": "/"
+          },
+          "type": "author_list"
+        },
+        "band": {
+          "type": "plain"
+        },
+        "container": {
+          "type": "plain"
+        },
+        "edition": {
+          "type": "plain"
+        },
+        "editor": {
+          "type": "plain"
+        },
+        "locator": {
+          "type": "plain"
+        },
+        "publisher": {
+          "type": "plain"
+        },
+        "title": {
+          "type": "plain"
+        },
+        "year": {
+          "type": "plain"
+        }
+      },
+      "label": "德文图书",
+      "segments": [
+        {
+          "requires": [
+            "authors"
+          ],
+          "text": "{authors}"
+        },
+        {
+          "requires": [
+            "editor"
+          ],
+          "text": " ({editor})"
+        },
+        {
+          "requires": [
+            "title"
+          ],
+          "text": ", {title}"
+        },
+        {
+          "requires": [
+            "container"
+          ],
+          "text": ", {container}"
+        },
+        {
+          "requires": [
+            "band"
+          ],
+          "text": ", {band}"
+        },
+        {
+          "requires": [
+            "edition"
+          ],
+          "text": ", {edition}"
+        },
+        {
+          "requires": [
+            "publisher"
+          ],
+          "text": ", {publisher}"
+        },
+        {
+          "requires": [
+            "year"
+          ],
+          "text": ", {year}"
+        },
+        {
+          "requires": [
+            "locator"
+          ],
+          "text": ", {locator}"
+        },
+        {
+          "text": "."
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 123 条；示例〔29〕",
+      "type": "de_book"
+    },
+    "de_case": {
+      "_file": "de_case.yaml",
+      "description": "德国法院案例。判例集名称、卷号、首页页码，括注所引内容页码",
+      "examples": [
+        "BGH NStZ-RR 1999, 185.",
+        "BGH NJW 2000, 1560 (1562).",
+        "BVerfGE 75, 369 (380).",
+        "BGH NJW 1996, 1467 = BGHZ 132, 119 ff."
+      ],
+      "fields": {
+        "court": {
+          "type": "plain"
+        },
+        "page": {
+          "type": "plain"
+        },
+        "parallel": {
+          "type": "plain"
+        },
+        "pincite": {
+          "type": "plain"
+        },
+        "report": {
+          "type": "plain"
+        },
+        "year": {
+          "type": "plain"
+        }
+      },
+      "label": "德国法院案例",
+      "segments": [
+        {
+          "requires": [
+            "court"
+          ],
+          "text": "{court} "
+        },
+        {
+          "requires": [
+            "report"
+          ],
+          "text": "{report} "
+        },
+        {
+          "requires": [
+            "year"
+          ],
+          "text": "{year}, "
+        },
+        {
+          "requires": [
+            "page"
+          ],
+          "text": "{page}"
+        },
+        {
+          "requires": [
+            "pincite"
+          ],
+          "text": " ({pincite})"
+        },
+        {
+          "requires": [
+            "parallel"
+          ],
+          "text": " = {parallel}"
+        },
+        {
+          "text": "."
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 126 条",
+      "type": "de_case"
+    },
+    "de_law": {
+      "_file": "de_law.yaml",
+      "description": "德国法律。先写条款、后写法律名称；条文序数以 § 或 Art. 标注",
+      "examples": [
+        "§ 46b III Gesetz über die Entschädigung ehemaliger deutscher Kriegsgefangener (KgfEG) i.d.F. v. 04.02.1987.",
+        "§ 46b I KgfEG.",
+        "Art. 2 II GG.",
+        "§ 58a I Nr. 2 StPO.",
+        "§ 12 HGB i.d.F. v. 28.08.1969.",
+        "§ 241 BGB a.F."
+      ],
+      "fields": {
+        "date": {
+          "type": "plain"
+        },
+        "law": {
+          "type": "plain"
+        },
+        "section": {
+          "type": "plain"
+        }
+      },
+      "label": "德国法律",
+      "segments": [
+        {
+          "requires": [
+            "section"
+          ],
+          "text": "{section} "
+        },
+        {
+          "requires": [
+            "law"
+          ],
+          "text": "{law}"
+        },
+        {
+          "requires": [
+            "date"
+          ],
+          "text": " i.d.F. v. {date}"
+        },
+        {
+          "text": "."
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 125 条",
+      "type": "de_law"
+    },
+    "en_article": {
+      "_file": "en_article.yaml",
+      "description": "英文学术期刊论文。两种卷次标注法：卷数与首页页码分列期刊名前后，或期刊名后写卷数页码",
+      "examples": [
+        "Charles A. Reich, The New Property, 73 Yale Law Journal 733 (1964).",
+        "Charles A. Reich, The New Property, 73 Yale Law Journal 733, 737-738 (1964).",
+        "Cass R. Sunstein, Interpreting Statutes in the Regulatory State, 103 Harvard Law Review 405 (1989).",
+        "Stephen J. Choi & A. C. Pritchard, Behavioral Economics and the SEC, Stanford Law Review, Vol. 56:1, p. 1-73 (2003)."
+      ],
+      "fields": {
+        "authors": {
+          "options": {
+            "et_al": " et al.",
+            "max_before_et_al": 3,
+            "sep": ", ",
+            "sep_last": " & ",
+            "sep_two": " & "
+          },
+          "type": "author_list"
+        },
+        "first_page": {
+          "type": "plain"
+        },
+        "journal": {
+          "type": "plain"
+        },
+        "journal_ref": {
+          "from": [
+            "journal"
+          ],
+          "type": "journal_ref"
+        },
+        "pages": {
+          "type": "plain"
+        },
+        "pincite": {
+          "type": "plain"
+        },
+        "title": {
+          "type": "plain"
+        },
+        "volume": {
+          "type": "plain"
+        },
+        "volume_info": {
+          "type": "plain"
+        },
+        "year": {
+          "type": "plain"
+        }
+      },
+      "label": "英文学术论文",
+      "segments": [
+        {
+          "requires": [
+            "authors"
+          ],
+          "text": "{authors}, "
+        },
+        {
+          "requires": [
+            "title"
+          ],
+          "text": "{title}, "
+        },
+        {
+          "requires": [
+            "journal"
+          ],
+          "text": "{journal_ref}"
+        },
+        {
+          "requires": [
+            "year"
+          ],
+          "text": " ({year})"
+        },
+        {
+          "text": "."
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 100-101、103-105、107 条；示例〔24〕",
+      "type": "en_article"
+    },
+    "en_book": {
+      "_file": "en_book.yaml",
+      "description": "英文图书。文章名与书名实词首字母大写、斜体；书名后括注版次，译者在书名后",
+      "examples": [
+        "William P. Alford, To Steal a Book Is an Elegant Offense: Intellectual Property Law in Chinese Civilization, Stanford University Press, 1995, p. 98.",
+        "A. V. Dicey, An Introduction to the Study of the Law of the Constitution (10th ed.), Palgrave Macmillan, 1985.",
+        "Bryan A. Garner chief ed., Black's Law Dictionary (12th ed.), Thomson Reuters, 2024.",
+        "Jiurgen Habermas, Between Facts and Norms: Contributions to a Discourse Theory of Law and Democracy, translated by William Rehg, MIT Press, 1996, p. 330-336."
+      ],
+      "fields": {
+        "authors": {
+          "options": {
+            "et_al": " et al.",
+            "max_before_et_al": 3,
+            "sep": ", ",
+            "sep_last": " & ",
+            "sep_two": " & "
+          },
+          "type": "author_list"
+        },
+        "authorship": {
+          "options": {
+            "space": true
+          },
+          "type": "authorship"
+        },
+        "container": {
+          "type": "plain"
+        },
+        "edition": {
+          "type": "plain"
+        },
+        "pages": {
+          "type": "plain"
+        },
+        "publisher": {
+          "type": "plain"
+        },
+        "title": {
+          "type": "plain"
+        },
+        "translator": {
+          "type": "plain"
+        },
+        "year": {
+          "type": "plain"
+        }
+      },
+      "label": "英文著作",
+      "segments": [
+        {
+          "requires": [
+            "authors"
+          ],
+          "text": "{authors}{authorship}, "
+        },
+        {
+          "requires": [
+            "title"
+          ],
+          "text": "{title}"
+        },
+        {
+          "requires": [
+            "edition"
+          ],
+          "text": " ({edition})"
+        },
+        {
+          "requires": [
+            "translator"
+          ],
+          "text": ", translated by {translator}"
+        },
+        {
+          "requires": [
+            "container"
+          ],
+          "text": ", in {container}"
+        },
+        {
+          "requires": [
+            "publisher",
+            "year"
+          ],
+          "text": ", {publisher}, {year}"
+        },
+        {
+          "requires": [
+            "pages"
+          ],
+          "text": ", {pages}"
+        },
+        {
+          "text": "."
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 102-104、107 条；示例〔26〕",
+      "type": "en_book"
+    },
+    "en_case": {
+      "_file": "en_case.yaml",
+      "description": "美国法院案例。基本格式为案例名称、案例报告卷次页码、（法院 年份）",
+      "examples": [
+        "Chevron U.S.A., Inc. v. Natural Resources Defense Council, Inc., 467 U.S. 837 (1984).",
+        "Natural Resources Defense Council v. Gorsuch, 685 F.2d 718 (D.C. Cir. 1982).",
+        "Roe v. Wade, 410 U.S. 113, 93 S. Ct. 705, 35 L. Ed. 2d 147 (1973).",
+        "United States v. Dino Nastasi et al., No. 3:15-cr-00213-FDW-DCK (W.D. North Carolina)."
+      ],
+      "fields": {
+        "case_name": {
+          "type": "plain"
+        },
+        "court": {
+          "type": "plain"
+        },
+        "court_year": {
+          "from": [
+            "court"
+          ],
+          "type": "court_year"
+        },
+        "docket": {
+          "type": "plain"
+        },
+        "reports": {
+          "type": "report_list"
+        },
+        "year": {
+          "type": "plain"
+        }
+      },
+      "label": "英文案例（美国）",
+      "segments": [
+        {
+          "requires": [
+            "case_name"
+          ],
+          "text": "{case_name}"
+        },
+        {
+          "requires": [
+            "reports"
+          ],
+          "text": ", {reports}"
+        },
+        {
+          "requires": [
+            "docket"
+          ],
+          "text": ", {docket}"
+        },
+        {
+          "requires": [
+            "court_year"
+          ],
+          "text": " {court_year}"
+        },
+        {
+          "text": "."
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 114 条；示例〔27〕",
+      "type": "en_case"
+    },
+    "en_case_intl": {
+      "_file": "en_case_intl.yaml",
+      "description": "国际法院、WTO、ICSID、欧洲法院案例。report 字段按第 115 条各机构格式填写",
+      "examples": [
+        "East Timor (Portugal v. Australia), Judgment, ICJ Reports 1995, para. 29-35.",
+        "East Timor (Portugal v. Australia), ICJ Judgment of 30 June 1995, para. 29-35.",
+        "United States-Measure Affecting Imports of Woven Wool Shirts and Blouses from India, WTO Appellate Body Report, WT/DS/33/AB/R, adopted on 23 May 1997, p. 4.",
+        "Abaclat and Others v. Argentine Republic, ICSID Case No. ARB/07/5, Decision on Jurisdiction and Admissibility of 4 August 2011, para. 50.",
+        "Parti écologiste \"Les Verts\" v. European Parliament, ECJ Case 294/83, [1986] ECR 1339, para. 23."
+      ],
+      "fields": {
+        "case_name": {
+          "type": "plain"
+        },
+        "locator": {
+          "type": "plain"
+        },
+        "report": {
+          "type": "plain"
+        }
+      },
+      "label": "英文案例（国际法院与仲裁机构）",
+      "segments": [
+        {
+          "requires": [
+            "case_name"
+          ],
+          "text": "{case_name}, "
+        },
+        {
+          "requires": [
+            "report"
+          ],
+          "text": "{report}"
+        },
+        {
+          "requires": [
+            "locator"
+          ],
+          "text": ", {locator}"
+        },
+        {
+          "text": "."
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 115 条",
+      "type": "en_case_intl"
+    },
+    "en_case_uk": {
+      "_file": "en_case_uk.yaml",
+      "description": "英国法院案例。官方案例报告用[年份]标注，早期私人汇编用(年份)",
+      "examples": [
+        "R v. Lord Chancellor, ex parte Witham [1998] QB 575, at 581E (per Laws J.).",
+        "Lloyd v. Google LLC [2019] EWCA Civ 1599, para. 30.",
+        "James Bagg's Case (1615) 11 Co. Rep. 93b, 77 Eng. Rep. 1271.",
+        "Lloyd v. Google LLC [2019] EWCA Civ 1599, [2020] 2 WLR 484."
+      ],
+      "fields": {
+        "case_name": {
+          "type": "plain"
+        },
+        "locator": {
+          "type": "plain"
+        },
+        "report": {
+          "type": "plain"
+        }
+      },
+      "label": "英文案例（英国）",
+      "segments": [
+        {
+          "requires": [
+            "case_name",
+            "report"
+          ],
+          "text": "{case_name} {report}"
+        },
+        {
+          "requires": [
+            "locator"
+          ],
+          "text": ", {locator}"
+        },
+        {
+          "text": "."
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 113 条",
+      "type": "en_case_uk"
+    },
+    "en_doc_un": {
+      "_file": "en_doc_un.yaml",
+      "description": "联合国文件的英文版本，标明机构、文件名称、编号和日期",
+      "examples": [
+        "General Assembly Resolution, Universal Declaration of Human Rights, 217A (III), 10 December 1948.",
+        "Security Council Resolutions, No. 338, 22 October 1973.",
+        "U.N. Secretary-General, An Agenda for Peace: Preventive Diplomacy, Peacemaking and Peace-Keeping, A/47/277, 17 June 1992."
+      ],
+      "fields": {
+        "date": {
+          "type": "plain"
+        },
+        "name": {
+          "type": "plain"
+        },
+        "number": {
+          "type": "plain"
+        },
+        "organ": {
+          "type": "plain"
+        }
+      },
+      "label": "联合国文件（英文）",
+      "segments": [
+        {
+          "requires": [
+            "organ"
+          ],
+          "text": "{organ}, "
+        },
+        {
+          "requires": [
+            "name"
+          ],
+          "text": "{name}, "
+        },
+        {
+          "requires": [
+            "number"
+          ],
+          "text": "{number}, "
+        },
+        {
+          "requires": [
+            "date"
+          ],
+          "text": "{date}"
+        },
+        {
+          "text": "."
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 111 条",
+      "type": "en_doc_un"
+    },
+    "en_law_eu": {
+      "_file": "en_law_eu.yaml",
+      "description": "欧盟条约、法规、指令等，标明名称、颁布年份和法规编号",
+      "examples": [
+        "Consolidated Version of the Treaty on European Union [2008] OJ C115/13.",
+        "General Data Protection Regulation, (EU) 2016/679, Art. 60.",
+        "Directive of the European Parliament and of the Council Concerning Certain Aspects of the Organisation of Working Time, 2003/88/EC, https://eur-lex.europa.eu/eli/dir/2003/88/oj."
+      ],
+      "fields": {
+        "article": {
+          "type": "plain"
+        },
+        "eu_number": {
+          "from": [
+            "number"
+          ],
+          "type": "eu_number"
+        },
+        "name": {
+          "type": "plain"
+        },
+        "number": {
+          "type": "plain"
+        },
+        "url": {
+          "type": "plain"
+        }
+      },
+      "label": "欧盟法律",
+      "segments": [
+        {
+          "requires": [
+            "name"
+          ],
+          "text": "{name}"
+        },
+        {
+          "requires": [
+            "number"
+          ],
+          "text": "{eu_number}"
+        },
+        {
+          "requires": [
+            "article"
+          ],
+          "text": ", {article}"
+        },
+        {
+          "requires": [
+            "url"
+          ],
+          "text": ", {url}"
+        },
+        {
+          "text": "."
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 110 条",
+      "type": "en_law_eu"
+    },
+    "en_law_uk": {
+      "_file": "en_law_uk.yaml",
+      "description": "英国议会立法、枢密令、政府规章等。年份与法律名称之间不加逗号，条文用 s. 表示",
+      "examples": [
+        "Human Rights Act 1998, s. 3(2)(b).",
+        "Penalties for Disorderly Behaviour (Amendment of Minimum Age) Order 2004, SI 2004/3166.",
+        "Law of Property Act 1925, s. 44(1), 37 Hals. Stat. (4th ed.) 139.",
+        "Civil Procedure Rules 1998, s. 5.4C, https://www.legislation.gov.uk/uksi/1998/3132/contents."
+      ],
+      "fields": {
+        "name": {
+          "type": "plain"
+        },
+        "number": {
+          "type": "plain"
+        },
+        "section": {
+          "type": "plain"
+        },
+        "source": {
+          "type": "plain"
+        },
+        "url": {
+          "type": "plain"
+        },
+        "year": {
+          "type": "plain"
+        }
+      },
+      "label": "英国法律",
+      "segments": [
+        {
+          "requires": [
+            "name"
+          ],
+          "text": "{name}"
+        },
+        {
+          "requires": [
+            "year"
+          ],
+          "text": " {year}"
+        },
+        {
+          "requires": [
+            "section"
+          ],
+          "text": ", {section}"
+        },
+        {
+          "requires": [
+            "number"
+          ],
+          "text": ", {number}"
+        },
+        {
+          "requires": [
+            "source"
+          ],
+          "text": ", {source}"
+        },
+        {
+          "requires": [
+            "url"
+          ],
+          "text": ", {url}"
+        },
+        {
+          "text": "."
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 108 条",
+      "type": "en_law_uk"
+    },
+    "en_law_us": {
+      "_file": "en_law_us.yaml",
+      "description": "美国联邦立法。《法律大全》载法律编号与卷次页码，《美国法典》载法典卷次与条文",
+      "examples": [
+        "Department of Transportation Act, Pub. L. No. 89-670, § 9, 80 Stat. 931, 944-947 (1966).",
+        "Administrative Procedure Act, 5 U.S.C. § 555 (2006).",
+        "Labor Management Relations (Taft-Hartley) Act, § 301(a), 29 U.S.C. § 185(a) (2012)."
+      ],
+      "fields": {
+        "name": {
+          "type": "plain"
+        },
+        "pub_law": {
+          "type": "plain"
+        },
+        "section": {
+          "type": "plain"
+        },
+        "source": {
+          "type": "plain"
+        },
+        "year": {
+          "type": "plain"
+        }
+      },
+      "label": "美国法律",
+      "segments": [
+        {
+          "requires": [
+            "name"
+          ],
+          "text": "{name}, "
+        },
+        {
+          "requires": [
+            "pub_law"
+          ],
+          "text": "{pub_law}, "
+        },
+        {
+          "requires": [
+            "section"
+          ],
+          "text": "{section}, "
+        },
+        {
+          "requires": [
+            "source"
+          ],
+          "text": "{source}"
+        },
+        {
+          "requires": [
+            "year"
+          ],
+          "text": " ({year})"
+        },
+        {
+          "text": "."
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 109 条",
+      "type": "en_law_us"
+    },
+    "en_online": {
+      "_file": "en_online.yaml",
+      "description": "英文网络文献，标明网站名、上传日期和网页链接；无上传日期时在链接后注明访问日期",
+      "examples": [
+        "Stephen McDonell, When China Began Streaming Trials Online, BBC News (30 September 2016), https://www.bbc.com/news/blogs-china-blog-37515399.",
+        "Members and Observers of the WTO, https://www.wto.org/english/thewto_e/whatis_e/tife/org6_e.htm, visited on 8 October 2024."
+      ],
+      "fields": {
+        "authors": {
+          "type": "plain"
+        },
+        "date": {
+          "type": "plain"
+        },
+        "site": {
+          "type": "plain"
+        },
+        "site_date": {
+          "from": [
+            "site"
+          ],
+          "type": "site_date"
+        },
+        "title": {
+          "type": "plain"
+        },
+        "url": {
+          "type": "plain"
+        },
+        "visit_date": {
+          "type": "plain"
+        }
+      },
+      "label": "英文网络文献",
+      "segments": [
+        {
+          "requires": [
+            "authors"
+          ],
+          "text": "{authors}, "
+        },
+        {
+          "requires": [
+            "title"
+          ],
+          "text": "{title}, "
+        },
+        {
+          "requires": [
+            "site"
+          ],
+          "text": "{site_date}"
+        },
+        {
+          "requires": [
+            "url"
+          ],
+          "text": ", {url}"
+        },
+        {
+          "requires": [
+            "visit_date"
+          ],
+          "text": ", visited on {visit_date}"
+        },
+        {
+          "text": "."
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 100 条",
+      "type": "en_online"
+    },
+    "en_periodical": {
+      "_file": "en_periodical.yaml",
+      "description": "英文报纸、杂志文章，出版日期采用\"日-月-年\"格式",
+      "examples": [
+        "Louis D. Brandeis, What Publicity Can Do, Harper's Weekly, 20 December 1913, p. 10.",
+        "Andrew Rosenthal, White House Tutors Kremlin in How a Presidency Works, New York Times, 15 June 1990, at A1."
+      ],
+      "fields": {
+        "authors": {
+          "options": {
+            "et_al": " et al.",
+            "max_before_et_al": 3,
+            "sep": ", ",
+            "sep_last": " & ",
+            "sep_two": " & "
+          },
+          "type": "author_list"
+        },
+        "date": {
+          "type": "plain"
+        },
+        "page": {
+          "type": "plain"
+        },
+        "periodical": {
+          "type": "plain"
+        },
+        "title": {
+          "type": "plain"
+        }
+      },
+      "label": "英文报纸杂志",
+      "segments": [
+        {
+          "requires": [
+            "authors"
+          ],
+          "text": "{authors}, "
+        },
+        {
+          "requires": [
+            "title"
+          ],
+          "text": "{title}, "
+        },
+        {
+          "requires": [
+            "periodical"
+          ],
+          "text": "{periodical}, "
+        },
+        {
+          "requires": [
+            "date"
+          ],
+          "text": "{date}"
+        },
+        {
+          "requires": [
+            "page"
+          ],
+          "text": ", {page}"
+        },
+        {
+          "text": "."
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 106-107 条；示例〔25〕",
+      "type": "en_periodical"
+    },
+    "foreign_law": {
+      "_file": "foreign_law.yaml",
+      "description": "外国法律的中文版本，国别一般置于书名号之前，可括注年份或外文原名",
+      "examples": [
+        "英国《1996年仲裁法》。",
+        "美国《统一买卖法》(1906年)。",
+        "美国1906年《统一买卖法》。",
+        "英国《1996年仲裁法》(Arbitration Act 1996)。",
+        "美国宪法第十四修正案。"
+      ],
+      "fields": {
+        "country": {
+          "type": "plain"
+        },
+        "name": {
+          "type": "titled"
+        },
+        "original": {
+          "type": "plain"
+        },
+        "year": {
+          "type": "plain"
+        },
+        "year_before": {
+          "type": "plain"
+        }
+      },
+      "label": "外国法律（中文版本）",
+      "segments": [
+        {
+          "requires": [
+            "country"
+          ],
+          "text": "{country}"
+        },
+        {
+          "requires": [
+            "year_before"
+          ],
+          "text": "{year_before}"
+        },
+        {
+          "requires": [
+            "name"
+          ],
+          "text": "{name}"
+        },
+        {
+          "requires": [
+            "year"
+          ],
+          "text": "({year})"
+        },
+        {
+          "requires": [
+            "original"
+          ],
+          "text": "({original})"
+        },
+        {
+          "text": "。"
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 84 条；约定俗成的简称（如“美国宪法第十四修正案”）不加书名号，数据中传 plain_name 为 true",
+      "type": "foreign_law"
+    },
+    "fr_article": {
+      "_file": "fr_article.yaml",
+      "description": "法文期刊论文与文集文章。论文题加引号，期刊名斜体，文集用 in 标示",
+      "examples": [
+        "Frédéric Zenati, Pour une rénovation de la théorie de la propriété, RTD civ. 1993, p. 305 s.",
+        "Guy Canivet, Le Conseil constitutionnel et le contrat, variations sur la \"discretion\", in Mélanges C. Larroumet, 2010, p. 75."
+      ],
+      "fields": {
+        "authors": {
+          "options": {
+            "et_al": " et al.",
+            "max_before_et_al": 3,
+            "sep": ", ",
+            "sep_last": " et ",
+            "sep_two": " et "
+          },
+          "type": "author_list"
+        },
+        "container": {
+          "type": "plain"
+        },
+        "journal": {
+          "type": "plain"
+        },
+        "pages": {
+          "type": "plain"
+        },
+        "title": {
+          "type": "plain"
+        },
+        "year": {
+          "type": "plain"
+        }
+      },
+      "label": "法文论文",
+      "segments": [
+        {
+          "requires": [
+            "authors"
+          ],
+          "text": "{authors}, "
+        },
+        {
+          "requires": [
+            "title"
+          ],
+          "text": "{title}, "
+        },
+        {
+          "requires": [
+            "container"
+          ],
+          "text": "in {container}, "
+        },
+        {
+          "requires": [
+            "journal"
+          ],
+          "text": "{journal} "
+        },
+        {
+          "requires": [
+            "year"
+          ],
+          "text": "{year}, "
+        },
+        {
+          "requires": [
+            "pages"
+          ],
+          "text": "{pages}"
+        },
+        {
+          "text": "."
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 117 条",
+      "type": "fr_article"
+    },
+    "fr_book": {
+      "_file": "fr_book.yaml",
+      "description": "法文图书。作者名全称名前姓后；书名斜体；编者用 dir. 标明",
+      "examples": [
+        "Jacques Chevallier, L'État de droit, 4° éd., Montchrestien, 2003, p. 16-29.",
+        "Bertrand Ancel et Yves Lequette, Les Grands Arrêts de la jurisprudence française de droit international privé, 5° éd., Dalloz, 2006, p. 197 s.",
+        "Guy Raymond dir., Droit de la consommation, 3° éd., LexisNexis, 2015, p. 556."
+      ],
+      "fields": {
+        "authors": {
+          "options": {
+            "et_al": " et al.",
+            "max_before_et_al": 3,
+            "sep": ", ",
+            "sep_last": " et ",
+            "sep_two": " et "
+          },
+          "type": "author_list"
+        },
+        "authorship": {
+          "options": {
+            "space": true
+          },
+          "type": "authorship"
+        },
+        "edition": {
+          "type": "plain"
+        },
+        "pages": {
+          "type": "plain"
+        },
+        "publisher": {
+          "type": "plain"
+        },
+        "title": {
+          "type": "plain"
+        },
+        "year": {
+          "type": "plain"
+        }
+      },
+      "label": "法文图书",
+      "segments": [
+        {
+          "requires": [
+            "authors"
+          ],
+          "text": "{authors}{authorship}, "
+        },
+        {
+          "requires": [
+            "title"
+          ],
+          "text": "{title}, "
+        },
+        {
+          "requires": [
+            "edition"
+          ],
+          "text": "{edition}, "
+        },
+        {
+          "requires": [
+            "publisher"
+          ],
+          "text": "{publisher}, "
+        },
+        {
+          "requires": [
+            "year"
+          ],
+          "text": "{year}, "
+        },
+        {
+          "requires": [
+            "pages"
+          ],
+          "text": "{pages}"
+        },
+        {
+          "text": "."
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 116 条；示例〔28〕",
+      "type": "fr_book"
+    },
+    "fr_case": {
+      "_file": "fr_case.yaml",
+      "description": "法国及欧洲法院案例。法院与审判庭名称用缩写，案号以 n° 标示",
+      "examples": [
+        "CE, 15 février 2008, Commune de La Londe-les-Maures, req. n°279045.",
+        "Cass. crim., 8 juillet 2015, n° 13-86.267.",
+        "Cour d'appel d'Orléans, Chambre sociale, 23 avril 2015, n° 14/00500.",
+        "CEDH, 8 décembre 2015, n° 60119/12, Z.H. et R.H. contre Suisse.",
+        "CJUE, Grde Ch., 11 novembre 2014, Dano, Aff. C-333/13.",
+        "CIJ, Delimitation maritime en mer Noire (Roumanie c. Ukraine), 3 février 2009, CIJ Recueil 2009, p. 61."
+      ],
+      "fields": {
+        "case_name": {
+          "type": "plain"
+        },
+        "chamber": {
+          "type": "plain"
+        },
+        "court": {
+          "type": "plain"
+        },
+        "date": {
+          "type": "plain"
+        },
+        "number": {
+          "type": "plain"
+        },
+        "page": {
+          "type": "plain"
+        },
+        "report": {
+          "type": "plain"
+        }
+      },
+      "label": "法国法院案例",
+      "segments": [
+        {
+          "requires": [
+            "court"
+          ],
+          "text": "{court}"
+        },
+        {
+          "requires": [
+            "chamber"
+          ],
+          "text": ", {chamber}"
+        },
+        {
+          "absent": [
+            "case_name_first"
+          ],
+          "requires": [
+            "date"
+          ],
+          "text": ", {date}"
+        },
+        {
+          "absent": [
+            "case_name_first"
+          ],
+          "requires": [
+            "case_name"
+          ],
+          "text": ", {case_name}"
+        },
+        {
+          "requires": [
+            "case_name",
+            "case_name_first"
+          ],
+          "text": ", {case_name}"
+        },
+        {
+          "requires": [
+            "date",
+            "case_name_first"
+          ],
+          "text": ", {date}"
+        },
+        {
+          "requires": [
+            "number"
+          ],
+          "text": ", {number}"
+        },
+        {
+          "requires": [
+            "report"
+          ],
+          "text": ", {report}"
+        },
+        {
+          "requires": [
+            "page"
+          ],
+          "text": ", {page}"
+        },
+        {
+          "text": "."
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 120 条",
+      "type": "fr_case"
+    },
+    "fr_law": {
+      "_file": "fr_law.yaml",
+      "description": "法国法典条文与单行法规。法典条文写缩写与 art.，单行法规写类型、编号与日期",
+      "examples": [
+        "C. civ., art. 1832-1.",
+        "C. trav., art. R. 4152-20, al. 2.",
+        "CGCT, art. L. 2121-25 et R. 2121-11.",
+        "Loi n° 2013-403 du 17 mai 2013.",
+        "Ord. n° 2016-307 du 17 mars 2016 portant codification des dispositions relatives à la réutilisation des informations publiques dans le code des relations entre le public et l'administration.",
+        "Décret n° 2016-38 du 17 mars 2016.",
+        "Art. 78 et s. de la Constitution du 24 juin 1793."
+      ],
+      "fields": {
+        "article": {
+          "type": "plain"
+        },
+        "article_full": {
+          "type": "plain"
+        },
+        "code": {
+          "type": "plain"
+        },
+        "date": {
+          "type": "plain"
+        },
+        "law_type": {
+          "type": "plain"
+        },
+        "number": {
+          "type": "plain"
+        },
+        "subject": {
+          "type": "plain"
+        }
+      },
+      "label": "法国法律",
+      "segments": [
+        {
+          "requires": [
+            "code",
+            "article"
+          ],
+          "text": "{code}, art. {article}"
+        },
+        {
+          "requires": [
+            "law_type",
+            "number",
+            "date"
+          ],
+          "text": "{law_type} n° {number} du {date}"
+        },
+        {
+          "requires": [
+            "subject"
+          ],
+          "text": " portant {subject}"
+        },
+        {
+          "requires": [
+            "article_full"
+          ],
+          "text": "Art. {article_full}"
+        },
+        {
+          "text": "."
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 119 条",
+      "type": "fr_law"
+    },
+    "fr_online": {
+      "_file": "fr_online.yaml",
+      "description": "法文网络文献。作者、文献名之后标上传日期、网站名及网页链接；动态页面注访问日期",
+      "examples": [
+        "Conseil d'État, Stationnement payant: le Conseil d'État précise le cadre juridique du recours à la géolocalisation des véhicules, 18 novembre 2024, https://www.conseil-etat.fr/actualites/stationnement-payant-le-conseil-d-etat-precise-le-cadre-juridique-du-recours-a-la-geolocalisation-des-vehicules.",
+        "Cécile Ducourtieux, Entre deuil et déni, le scandale des adoptions forcées en Angleterre, Le Monde, 18 juin 2022, modifié le 20 juin 2022, https://www.lemonde.fr/m-le-mag/article/2022/06/18/entre-deuil-et-deni-le-scandale-des-adoptions-forcees-en-angleterre-61309564500055.html.",
+        "Cour de cassation, Comment faire un pourvoi en matière civile?, https://www.courdecassation.fr/mes-demarches/comment-faire-un-pourvoi-en-cassation/comment-faire-un-pourvoi-en-matiere-civile, Consulté le 16 décembre 2024."
+      ],
+      "fields": {
+        "authors": {
+          "type": "plain"
+        },
+        "date": {
+          "type": "plain"
+        },
+        "modified": {
+          "type": "plain"
+        },
+        "site": {
+          "type": "plain"
+        },
+        "title": {
+          "type": "plain"
+        },
+        "url": {
+          "type": "plain"
+        },
+        "visit_date": {
+          "type": "plain"
+        }
+      },
+      "label": "法文网络文献",
+      "segments": [
+        {
+          "requires": [
+            "authors"
+          ],
+          "text": "{authors}, "
+        },
+        {
+          "requires": [
+            "title"
+          ],
+          "text": "{title}, "
+        },
+        {
+          "requires": [
+            "site"
+          ],
+          "text": "{site}, "
+        },
+        {
+          "requires": [
+            "date"
+          ],
+          "text": "{date}"
+        },
+        {
+          "requires": [
+            "modified"
+          ],
+          "text": ", modifié le {modified}"
+        },
+        {
+          "requires": [
+            "url"
+          ],
+          "text": ", {url}"
+        },
+        {
+          "requires": [
+            "visit_date"
+          ],
+          "text": ", Consulté le {visit_date}"
+        },
+        {
+          "text": "."
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 121 条",
+      "type": "fr_online"
+    },
+    "fr_thesis": {
+      "_file": "fr_thesis.yaml",
+      "description": "尚未出版的法文博士学位论文，写明作者、论文题目、学位授予单位与答辩年份",
+      "examples": [
+        "Daniel Gutmann, Le sentiment d'identité, étude du droit des personnes et de la famille, Thèse Paris II, 2000."
+      ],
+      "fields": {
+        "authors": {
+          "options": {
+            "et_al": " et al.",
+            "max_before_et_al": 3,
+            "sep": ", ",
+            "sep_last": " et ",
+            "sep_two": " et "
+          },
+          "type": "author_list"
+        },
+        "school": {
+          "type": "plain"
+        },
+        "title": {
+          "type": "plain"
+        },
+        "year": {
+          "type": "plain"
+        }
+      },
+      "label": "法文学位论文",
+      "segments": [
+        {
+          "requires": [
+            "authors"
+          ],
+          "text": "{authors}, "
+        },
+        {
+          "requires": [
+            "title"
+          ],
+          "text": "{title}, "
+        },
+        {
+          "requires": [
+            "school"
+          ],
+          "text": "Thèse {school}, "
+        },
+        {
+          "requires": [
+            "year"
+          ],
+          "text": "{year}"
+        },
+        {
+          "text": "."
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 118 条第 1 项",
+      "type": "fr_thesis"
+    },
+    "hk_macau_law": {
+      "_file": "hk_macau_law.yaml",
+      "description": "中国香港、中国澳门特别行政区的法例、法令等法律文件，文件名称用简体中文",
+      "examples": [
+        "《刑事上诉规则》(香港法例第221A章),第42(3)条。",
+        "《维护国家安全(中央人民政府驻香港特别行政区维护国家安全公署)规例》,2025年第77号法律公告。",
+        "《澳门特别行政区廉政公署组织法》(第17/2024号法律修改),第4条第8项,https://bo.io.gov.mo/bo/i/2024/35/lei17_en.asp。"
+      ],
+      "fields": {
+        "announcement": {
+          "type": "plain"
+        },
+        "article": {
+          "type": "plain"
+        },
+        "chapter": {
+          "type": "plain"
+        },
+        "name": {
+          "type": "plain"
+        },
+        "url": {
+          "type": "plain"
+        }
+      },
+      "label": "港澳法律文件",
+      "segments": [
+        {
+          "requires": [
+            "name"
+          ],
+          "text": "《{name}》"
+        },
+        {
+          "requires": [
+            "chapter"
+          ],
+          "text": "({chapter})"
+        },
+        {
+          "requires": [
+            "announcement"
+          ],
+          "text": "{comma}{announcement}"
+        },
+        {
+          "requires": [
+            "article"
+          ],
+          "text": "{comma}{article}"
+        },
+        {
+          "requires": [
+            "url"
+          ],
+          "text": "{comma}{url}"
+        },
+        {
+          "text": "。"
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 81 条（香港法律文件）、第 82 条（澳门法律文件）",
+      "type": "hk_macau_law"
+    },
+    "internal": {
+      "_file": "internal.yaml",
+      "description": "未发表的工作报告、调研报告或口头讲话",
+      "examples": [
+        "上海市浦东新区人民法院行政审判庭:《2001年行政庭工作总结》。",
+        "全国人大常委会法工委行政诉讼法修改座谈会2009年1月21日,河南大厦(北京)。"
+      ],
+      "fields": {
+        "date": {
+          "from": [
+            "year",
+            "month",
+            "day"
+          ],
+          "type": "date_cn"
+        },
+        "day": {
+          "type": "plain"
+        },
+        "meeting": {
+          "type": "plain"
+        },
+        "month": {
+          "type": "plain"
+        },
+        "place": {
+          "type": "plain"
+        },
+        "title": {
+          "type": "plain"
+        },
+        "unit": {
+          "type": "plain"
+        },
+        "year": {
+          "type": "plain"
+        }
+      },
+      "label": "内部资料",
+      "segments": [
+        {
+          "requires": [
+            "unit",
+            "title"
+          ],
+          "text": "{unit}{colon}《{title}》"
+        },
+        {
+          "requires": [
+            "meeting"
+          ],
+          "text": "{meeting}{date}"
+        },
+        {
+          "requires": [
+            "place"
+          ],
+          "text": "{comma}{place}"
+        },
+        {
+          "text": "。"
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 62 条（注明文献产生、保管或者公开的时间、地点和方式）",
+      "type": "internal"
+    },
+    "interview": {
+      "_file": "interview.yaml",
+      "description": "对访谈的引用，应征得被访谈人同意并标明时间、地点或者方式",
+      "examples": [
+        "笔者与×××访谈,2000年3月22日,《最高人民法院公报》编辑部。",
+        "笔者电话访谈,2001年3月8日。"
+      ],
+      "fields": {
+        "date": {
+          "from": [
+            "year",
+            "month",
+            "day"
+          ],
+          "type": "date_cn"
+        },
+        "day": {
+          "type": "plain"
+        },
+        "description": {
+          "type": "plain"
+        },
+        "month": {
+          "type": "plain"
+        },
+        "place": {
+          "type": "plain"
+        },
+        "year": {
+          "type": "plain"
+        }
+      },
+      "label": "访谈",
+      "segments": [
+        {
+          "requires": [
+            "description"
+          ],
+          "text": "{description}"
+        },
+        {
+          "requires": [
+            "date"
+          ],
+          "text": "{comma}{date}"
+        },
+        {
+          "requires": [
+            "place"
+          ],
+          "text": "{comma}{place}"
+        },
+        {
+          "text": "。"
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 60 条",
+      "type": "interview"
+    },
+    "it_book": {
+      "_file": "it_book.yaml",
+      "description": "意大利文图书、文集文章、译作与百科词条。书名斜体，文集用 in 标示",
+      "examples": [
+        "Angelo Falzea, L'offerta reale e la liberazione coattiva del debitore, Giuffre, 1947, p. 34 s.",
+        "Francesco Antolisei, Manuale di diritto penale, 15 ed., Giuffre, 2008, p. 33.",
+        "Natalino Irti (a cura di), La polemica sui concetti giuridici, Giuffre, 2004, p. 25 ss.",
+        "C. Massimo Bianca, Diritto civile, Il, Il contratto, Giuffre, 2000, p. 551.",
+        "Giuseppe Amadio, Risoluzione per inadempimento e autonomia privata, in Scritti in memoria di Rodolfo Sacco, I, UTET, 2024, p. 55.",
+        "Teodoro Mommsen, Disegno del diritto pubblico romano, trad. it. di Pietro Bonfante, Istituto per gli studi di politica internazionale, 1973, p. 22.",
+        "Riccardo Orestano, voce Azione in generale (storia del problema), in Enciclopedia del diritto, IN, Giuffre, 1959, p. 788."
+      ],
+      "fields": {
+        "authors": {
+          "options": {
+            "et_al": " et al.",
+            "max_before_et_al": 3,
+            "sep": ", ",
+            "sep_last": " e ",
+            "sep_two": " e "
+          },
+          "type": "author_list"
+        },
+        "container": {
+          "type": "plain"
+        },
+        "edition": {
+          "type": "plain"
+        },
+        "editor": {
+          "type": "plain"
+        },
+        "pages": {
+          "type": "plain"
+        },
+        "publisher": {
+          "type": "plain"
+        },
+        "title": {
+          "type": "plain"
+        },
+        "translator": {
+          "type": "plain"
+        },
+        "volume": {
+          "type": "plain"
+        },
+        "year": {
+          "type": "plain"
+        }
+      },
+      "label": "意大利文图书",
+      "segments": [
+        {
+          "requires": [
+            "authors"
+          ],
+          "text": "{authors}"
+        },
+        {
+          "requires": [
+            "editor"
+          ],
+          "text": " ({editor})"
+        },
+        {
+          "requires": [
+            "title"
+          ],
+          "text": ", {title}"
+        },
+        {
+          "requires": [
+            "volume"
+          ],
+          "text": ", {volume}"
+        },
+        {
+          "requires": [
+            "edition"
+          ],
+          "text": ", {edition}"
+        },
+        {
+          "requires": [
+            "translator"
+          ],
+          "text": ", {translator}"
+        },
+        {
+          "requires": [
+            "container"
+          ],
+          "text": ", {container}"
+        },
+        {
+          "requires": [
+            "publisher"
+          ],
+          "text": ", {publisher}"
+        },
+        {
+          "requires": [
+            "year"
+          ],
+          "text": ", {year}"
+        },
+        {
+          "requires": [
+            "pages"
+          ],
+          "text": ", {pages}"
+        },
+        {
+          "text": "."
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 129 条；示例〔30〕",
+      "type": "it_book"
+    },
+    "it_case": {
+      "_file": "it_case.yaml",
+      "description": "意大利法院案例。标明法院、审判庭、判决日期、判决号；刊登于杂志的标注杂志信息",
+      "examples": [
+        "Cass. civ., sez. lavoro, 29 maggio 1998, n. 5348.",
+        "App. Napoli, 3 novembre 2008, in Foro it., 2009, I p. 1476 s."
+      ],
+      "fields": {
+        "chamber": {
+          "type": "plain"
+        },
+        "court": {
+          "type": "plain"
+        },
+        "date": {
+          "type": "plain"
+        },
+        "number": {
+          "type": "plain"
+        },
+        "page": {
+          "type": "plain"
+        },
+        "report": {
+          "type": "plain"
+        },
+        "volume": {
+          "type": "plain"
+        },
+        "year": {
+          "type": "plain"
+        }
+      },
+      "label": "意大利法院案例",
+      "segments": [
+        {
+          "requires": [
+            "court"
+          ],
+          "text": "{court}"
+        },
+        {
+          "requires": [
+            "chamber"
+          ],
+          "text": ", {chamber}"
+        },
+        {
+          "requires": [
+            "date"
+          ],
+          "text": ", {date}"
+        },
+        {
+          "requires": [
+            "number"
+          ],
+          "text": ", n. {number}"
+        },
+        {
+          "requires": [
+            "report"
+          ],
+          "text": ", {report}"
+        },
+        {
+          "requires": [
+            "year"
+          ],
+          "text": ", {year}"
+        },
+        {
+          "requires": [
+            "volume"
+          ],
+          "text": ", {volume}"
+        },
+        {
+          "requires": [
+            "page"
+          ],
+          "text": " {page}"
+        },
+        {
+          "text": "."
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 132 条",
+      "type": "it_case"
+    },
+    "it_law": {
+      "_file": "it_law.yaml",
+      "description": "意大利法律规范。单行规范写类型、日期、编号；特定条文加 art. 与 comma",
+      "examples": [
+        "D.P.R. 26 luglio 1976, n. 752.",
+        "D.Lgs. 29 marzo 1993, n. 119.",
+        "L. 13 febbraio 2001, n. 45.",
+        "art. 3, comma 2, l. 31 maggio 1995, n. 218."
+      ],
+      "fields": {
+        "article_ref": {
+          "type": "plain"
+        },
+        "date": {
+          "type": "plain"
+        },
+        "law_type": {
+          "type": "plain"
+        },
+        "number": {
+          "type": "plain"
+        }
+      },
+      "label": "意大利法律",
+      "segments": [
+        {
+          "requires": [
+            "article_ref"
+          ],
+          "text": "art. {article_ref}, "
+        },
+        {
+          "requires": [
+            "law_type",
+            "date",
+            "number"
+          ],
+          "text": "{law_type} {date}, n. {number}"
+        },
+        {
+          "text": "."
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 131 条",
+      "type": "it_law"
+    },
+    "it_periodical": {
+      "_file": "it_periodical.yaml",
+      "description": "意大利文报纸与杂志文章。报纸标日期，杂志标年份、卷数及期数",
+      "examples": [
+        "Aldo Cazzullo, Il ritorno e i motivi, in Corriere della sera, 7 novembre 2024, p. 8.",
+        "Paolo Greco, Sull'ammissione al passivo con riserva di prova nel procedimento fallimentare, in Rivista del diritto commerciale, 1953, II, 4, p. 55."
+      ],
+      "fields": {
+        "authors": {
+          "options": {
+            "et_al": " et al.",
+            "max_before_et_al": 3,
+            "sep": ", ",
+            "sep_last": " e ",
+            "sep_two": " e "
+          },
+          "type": "author_list"
+        },
+        "container": {
+          "type": "plain"
+        },
+        "date": {
+          "type": "plain"
+        },
+        "issue": {
+          "type": "plain"
+        },
+        "pages": {
+          "type": "plain"
+        },
+        "title": {
+          "type": "plain"
+        },
+        "volume": {
+          "type": "plain"
+        },
+        "year": {
+          "type": "plain"
+        }
+      },
+      "label": "意大利文报刊",
+      "segments": [
+        {
+          "requires": [
+            "authors"
+          ],
+          "text": "{authors}, "
+        },
+        {
+          "requires": [
+            "title"
+          ],
+          "text": "{title}, "
+        },
+        {
+          "requires": [
+            "container"
+          ],
+          "text": "{container}, "
+        },
+        {
+          "requires": [
+            "date"
+          ],
+          "text": "{date}, "
+        },
+        {
+          "requires": [
+            "year"
+          ],
+          "text": "{year}, "
+        },
+        {
+          "requires": [
+            "volume"
+          ],
+          "text": "{volume}, "
+        },
+        {
+          "requires": [
+            "issue"
+          ],
+          "text": "{issue}, "
+        },
+        {
+          "requires": [
+            "pages"
+          ],
+          "text": "{pages}"
+        },
+        {
+          "text": "."
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 130 条",
+      "type": "it_periodical"
+    },
+    "it_roman": {
+      "_file": "it_roman.yaml",
+      "description": "罗马法文献。标明片段所在文献名称与片段序号，作者可略写",
+      "examples": [
+        "Cicero, De Officiis, 3.17.71.",
+        "Gaius Institutiones, 3.97.",
+        "Gai. 3.97.",
+        "C. 1.3.1."
+      ],
+      "fields": {
+        "author": {
+          "type": "plain"
+        },
+        "locator": {
+          "type": "plain"
+        },
+        "work": {
+          "type": "plain"
+        }
+      },
+      "label": "罗马法文献",
+      "segments": [
+        {
+          "requires": [
+            "author"
+          ],
+          "text": "{author}, "
+        },
+        {
+          "requires": [
+            "work"
+          ],
+          "text": "{work}, "
+        },
+        {
+          "requires": [
+            "locator"
+          ],
+          "text": "{locator}"
+        },
+        {
+          "text": "."
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 133 条",
+      "type": "it_roman"
+    },
+    "ja_article": {
+      "_file": "ja_article.yaml",
+      "description": "日文期刊论文。论文名加単引号「」，期刊名称不加符号、不用简称",
+      "examples": [
+        "於保不二雄「付加物及び物抵当権」民商法29巻5号(1954年)1頁以下。"
+      ],
+      "fields": {
+        "authors": {
+          "options": {
+            "et_al": "ほか",
+            "max_before_et_al": 3,
+            "sep": "="
+          },
+          "type": "author_list"
+        },
+        "issue": {
+          "type": "plain"
+        },
+        "journal": {
+          "type": "plain"
+        },
+        "pages": {
+          "type": "plain"
+        },
+        "title": {
+          "type": "plain"
+        },
+        "volume": {
+          "type": "plain"
+        },
+        "year": {
+          "type": "plain"
+        }
+      },
+      "label": "日文期刊论文",
+      "segments": [
+        {
+          "requires": [
+            "authors"
+          ],
+          "text": "{authors}"
+        },
+        {
+          "requires": [
+            "title"
+          ],
+          "text": "「{title}」"
+        },
+        {
+          "requires": [
+            "journal"
+          ],
+          "text": "{journal}"
+        },
+        {
+          "requires": [
+            "volume",
+            "issue"
+          ],
+          "text": "{volume}巻{issue}号"
+        },
+        {
+          "requires": [
+            "year"
+          ],
+          "text": "({year}年)"
+        },
+        {
+          "requires": [
+            "pages"
+          ],
+          "text": "{pages}"
+        },
+        {
+          "text": "。"
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 144 条",
+      "type": "ja_article"
+    },
+    "ja_book": {
+      "_file": "ja_book.yaml",
+      "description": "日文图书与编辑作品中的文章。书名加双引号『』，文章名加単引号「」，出版信息置于书名后括号内",
+      "examples": [
+        "我妻栄『新訂担保物権法(民法講義Ⅲ)』(有斐閣,1971年)50頁。",
+        "我妻栄=有泉亨『民法総論・物権法』(日本評論社,1950年)31頁。",
+        "佐藤英明「一時所得の要件に関する覚書」金子宏ほか編『租税法と市場』(有斐閣,2014年)220頁。"
+      ],
+      "fields": {
+        "authors": {
+          "options": {
+            "et_al": "ほか",
+            "max_before_et_al": 3,
+            "sep": "="
+          },
+          "type": "author_list"
+        },
+        "container": {
+          "type": "plain"
+        },
+        "editor": {
+          "type": "plain"
+        },
+        "ja_title": {
+          "from": [
+            "title"
+          ],
+          "type": "ja_title"
+        },
+        "pages": {
+          "type": "plain"
+        },
+        "publisher": {
+          "type": "plain"
+        },
+        "title": {
+          "type": "plain"
+        },
+        "year": {
+          "type": "plain"
+        }
+      },
+      "label": "日文图书",
+      "segments": [
+        {
+          "requires": [
+            "authors"
+          ],
+          "text": "{authors}"
+        },
+        {
+          "requires": [
+            "title"
+          ],
+          "text": "{ja_title}"
+        },
+        {
+          "requires": [
+            "editor"
+          ],
+          "text": "{editor}編"
+        },
+        {
+          "requires": [
+            "container"
+          ],
+          "text": "『{container}』"
+        },
+        {
+          "requires": [
+            "publisher",
+            "year"
+          ],
+          "text": "({publisher},{year}年)"
+        },
+        {
+          "requires": [
+            "pages"
+          ],
+          "text": "{pages}頁"
+        },
+        {
+          "text": "。"
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 143 条；示例〔32〕",
+      "type": "ja_book"
+    },
+    "ja_case": {
+      "_file": "ja_case.yaml",
+      "description": "日本法院案例。案例名称用全称，用公元纪年；report 字段含判例集名称与卷辑号",
+      "examples": [
+        "大審院1919年3月3日判决,大審院民事判决録25輯356頁。",
+        "最高裁判所1982年7月15日判决,最高裁判所民事判例集36巻6号1113頁。"
+      ],
+      "fields": {
+        "court": {
+          "type": "plain"
+        },
+        "date": {
+          "from": [
+            "year",
+            "month",
+            "day"
+          ],
+          "type": "date_cn"
+        },
+        "day": {
+          "type": "plain"
+        },
+        "month": {
+          "type": "plain"
+        },
+        "page": {
+          "type": "plain"
+        },
+        "report": {
+          "type": "plain"
+        },
+        "year": {
+          "type": "plain"
+        }
+      },
+      "label": "日本法院案例",
+      "segments": [
+        {
+          "requires": [
+            "court",
+            "date"
+          ],
+          "text": "{court}{date}判决"
+        },
+        {
+          "requires": [
+            "report"
+          ],
+          "text": ",{report}"
+        },
+        {
+          "requires": [
+            "page"
+          ],
+          "text": "{page}頁"
+        },
+        {
+          "text": "。"
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 146 条",
+      "type": "ja_case"
+    },
+    "ja_law": {
+      "_file": "ja_law.yaml",
+      "description": "日本法律。一般写全称；字形差异较大的可在注释中标注日文原名",
+      "examples": [
+        "動産及び債権の譲渡の対抗要件に関する民法の特例に関する法律。",
+        "民法177条。"
+      ],
+      "fields": {
+        "name": {
+          "type": "plain"
+        },
+        "translation": {
+          "type": "plain"
+        }
+      },
+      "label": "日本法律",
+      "segments": [
+        {
+          "requires": [
+            "name"
+          ],
+          "text": "{name}"
+        },
+        {
+          "requires": [
+            "translation"
+          ],
+          "text": "({translation})"
+        },
+        {
+          "text": "。"
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 145 条",
+      "type": "ja_law"
+    },
+    "ja_official": {
+      "_file": "ja_official.yaml",
+      "description": "日本官方文件。名称加単引号「」，后加により",
+      "examples": [
+        "「平成26年版犯罪白書」による。"
+      ],
+      "fields": {
+        "name": {
+          "type": "plain"
+        }
+      },
+      "label": "日本官方文件",
+      "segments": [
+        {
+          "requires": [
+            "name"
+          ],
+          "text": "「{name}」による"
+        },
+        {
+          "text": "。"
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 147 条",
+      "type": "ja_official"
+    },
+    "ja_online": {
+      "_file": "ja_online.yaml",
+      "description": "日文网络文献。学术著作极少使用，应优先引用正式出版的纸质版本",
+      "examples": [
+        "佐藤英明「一時所得の要件に関する覚書」 https://www.example.jp/paper,2024年6月1日。"
+      ],
+      "fields": {
+        "authors": {
+          "options": {
+            "et_al": "ほか",
+            "max_before_et_al": 3,
+            "sep": "="
+          },
+          "type": "author_list"
+        },
+        "date": {
+          "type": "plain"
+        },
+        "title": {
+          "type": "plain"
+        },
+        "url": {
+          "type": "plain"
+        }
+      },
+      "label": "日文网络文献",
+      "segments": [
+        {
+          "requires": [
+            "authors"
+          ],
+          "text": "{authors}"
+        },
+        {
+          "requires": [
+            "title"
+          ],
+          "text": "「{title}」"
+        },
+        {
+          "requires": [
+            "url"
+          ],
+          "text": " {url}"
+        },
+        {
+          "requires": [
+            "date"
+          ],
+          "text": ",{date}"
+        },
+        {
+          "text": "。"
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 148 条",
+      "type": "ja_online"
+    },
+    "journal": {
+      "_file": "journal.yaml",
+      "description": "刊登于学术期刊的论文；新闻周刊等杂志可用 issue_date 括注刊发时间",
+      "examples": [
+        "季卫东:《法律程序的意义——对中国法制建设的另一种思考》,载《中国社会科学》1993年第1期,第91页。",
+        "崔国斌:《知识产权法官造法批判》,载《中国法学》2006年第1期,第163页。",
+        "王和岩:《邓玉娇案尘埃落定》,载《财经》2009年第13期（2009年6月22日）。",
+        "《台大法学论丛》第47卷第4期（2018年）。",
+        "苏力、于明:《基于中国经验的学术创造——苏力教授访谈》,载《学术月刊》2020年第3期。"
+      ],
+      "fields": {
+        "authors": {
+          "options": {
+            "max_before_et_al": 3
+          },
+          "type": "author_list"
+        },
+        "authorship": {
+          "type": "authorship"
+        },
+        "issue": {
+          "type": "plain"
+        },
+        "issue_date": {
+          "type": "plain"
+        },
+        "issue_info": {
+          "from": [
+            "year",
+            "volume",
+            "issue"
+          ],
+          "type": "issue_info"
+        },
+        "journal": {
+          "type": "plain"
+        },
+        "pages": {
+          "type": "page_range"
+        },
+        "title": {
+          "type": "plain"
+        },
+        "volume": {
+          "type": "plain"
+        },
+        "year": {
+          "type": "plain"
+        }
+      },
+      "label": "期刊论文",
+      "segments": [
+        {
+          "requires": [
+            "authors"
+          ],
+          "text": "{authors}{authorship}{colon}"
+        },
+        {
+          "requires": [
+            "title"
+          ],
+          "text": "《{title}》"
+        },
+        {
+          "requires": [
+            "journal",
+            "title"
+          ],
+          "text": "{comma}载《{journal}》"
+        },
+        {
+          "absent": [
+            "title"
+          ],
+          "requires": [
+            "journal"
+          ],
+          "text": "《{journal}》"
+        },
+        {
+          "requires": [
+            "issue_info"
+          ],
+          "text": "{issue_info}"
+        },
+        {
+          "requires": [
+            "issue_date"
+          ],
+          "text": "（{issue_date}）"
+        },
+        {
+          "requires": [
+            "pages"
+          ],
+          "text": "{comma}{pages}"
+        },
+        {
+          "text": "。"
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 43 条（学术期刊的出版信息）、第 45 条（报纸杂志的出版信息）；《法律科学》编辑部 2021 年执行公告第 7 条",
+      "type": "journal"
+    },
+    "legal": {
+      "_file": "legal.yaml",
+      "description": "法律、法规、规章及其条文；含修订年份、文号、通过信息",
+      "examples": [
+        "《行政处罚法》第32条。",
+        "《民法典》第1224条第1款第2项。",
+        "《刑法》第17条之一。",
+        "《公司法》(2005年修订)第16条。",
+        "公安部《公安机关办理行政案件程序规定》(2006年修订)第9条。",
+        "《行政诉讼法》(1989年)第54条第2项第3目。",
+        "《最高人民法院关于适用〈中华人民共和国刑事诉讼法〉的解释》(法释〔2021〕1号),第100条。",
+        "《全国人民代表大会常务委员会关于严禁卖淫嫖娼的决定》,1991年9月4日第七届全国人大常委会第二十一次会议通过。"
+      ],
+      "fields": {
+        "adoption_info": {
+          "type": "plain"
+        },
+        "article": {
+          "type": "statute_ref"
+        },
+        "document_number": {
+          "type": "document_number"
+        },
+        "issuing_authority": {
+          "type": "plain"
+        },
+        "name": {
+          "type": "titled"
+        },
+        "revision": {
+          "type": "plain"
+        }
+      },
+      "label": "法律法规规章",
+      "segments": [
+        {
+          "requires": [
+            "issuing_authority"
+          ],
+          "text": "{issuing_authority}"
+        },
+        {
+          "requires": [
+            "name"
+          ],
+          "text": "{name}"
+        },
+        {
+          "requires": [
+            "revision"
+          ],
+          "text": "({revision})"
+        },
+        {
+          "requires": [
+            "document_number"
+          ],
+          "text": "{document_number}"
+        },
+        {
+          "requires": [
+            "article",
+            "document_number"
+          ],
+          "text": "{comma}{article}"
+        },
+        {
+          "absent": [
+            "document_number"
+          ],
+          "requires": [
+            "article"
+          ],
+          "text": "{article}"
+        },
+        {
+          "requires": [
+            "adoption_info"
+          ],
+          "text": "{comma}{adoption_info}"
+        },
+        {
+          "text": "。"
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 67-71 条（名称第 67 条、制定机关第 68 条、版本第 69 条、条款序数第 70 条）",
+      "type": "legal"
+    },
+    "newspaper": {
+      "_file": "newspaper.yaml",
+      "description": "刊登于报纸的报道、评论",
+      "examples": [
+        "何海波:《判决书上网》,载《法制日报》2000年5月21日,第2版。",
+        "李立:《基层依法行政为何缺乏动力》,载《法制日报》2008年1月14日,第8版。",
+        "孙乾:《“民告官”信访案件年超400万件》,载《京华时报》2014年11月5日,第3版。"
+      ],
+      "fields": {
+        "authors": {
+          "options": {
+            "max_before_et_al": 3
+          },
+          "type": "author_list"
+        },
+        "authorship": {
+          "type": "authorship"
+        },
+        "date": {
+          "from": [
+            "year",
+            "month",
+            "day"
+          ],
+          "type": "date_cn"
+        },
+        "day": {
+          "type": "plain"
+        },
+        "month": {
+          "type": "plain"
+        },
+        "newspaper": {
+          "type": "plain"
+        },
+        "page": {
+          "type": "plain"
+        },
+        "title": {
+          "type": "plain"
+        },
+        "year": {
+          "type": "plain"
+        }
+      },
+      "label": "报纸文章",
+      "segments": [
+        {
+          "requires": [
+            "authors"
+          ],
+          "text": "{authors}{authorship}{colon}"
+        },
+        {
+          "requires": [
+            "title"
+          ],
+          "text": "《{title}》"
+        },
+        {
+          "requires": [
+            "newspaper"
+          ],
+          "text": "{comma}载《{newspaper}》{date}"
+        },
+        {
+          "requires": [
+            "page"
+          ],
+          "text": "{comma}第{page}版"
+        },
+        {
+          "text": "。"
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 45 条（报纸的出版信息注明年、月、日和版面，版面序号前不加\"0\"）；示例〔8〕",
+      "type": "newspaper"
+    },
+    "online": {
+      "_file": "online.yaml",
+      "description": "网站上发布的文章、报道。网站名称不使用书名号，上传日期优先于访问日期",
+      "examples": [
+        "梁秋坪、郝萍:《全国打击治理农村赌博工作现场会召开》,载人民网2024年10月12日,http://society.people.com.cn/n1/2024/1012/c1008-40337761.html。",
+        "任重远:《镇坪强制引产事件终结当事人获七万余元补助》,载财新网,http://china.caixin.com/2012-07-11/100409832.html。",
+        "《被告人李宁、张磊贪污案一审开庭》,载新华网2019年12月31日,http://www.xinhuanet.com/legal/2019-12/31/c_1125406056.htm。",
+        "黄晓磊:《再说博客文章被正式引用》,载科学网博客2012年3月23日,http://blog.sciencenet.cn/blog-111883-550928.html。"
+      ],
+      "fields": {
+        "authors": {
+          "options": {
+            "max_before_et_al": 3
+          },
+          "type": "author_list"
+        },
+        "date": {
+          "from": [
+            "year",
+            "month",
+            "day"
+          ],
+          "type": "date_cn"
+        },
+        "day": {
+          "type": "plain"
+        },
+        "month": {
+          "type": "plain"
+        },
+        "site": {
+          "type": "plain"
+        },
+        "title": {
+          "type": "plain"
+        },
+        "url": {
+          "type": "plain"
+        },
+        "visit_date": {
+          "from": [
+            "visit_year",
+            "visit_month",
+            "visit_day"
+          ],
+          "type": "date_cn"
+        },
+        "visit_day": {
+          "type": "plain"
+        },
+        "visit_month": {
+          "type": "plain"
+        },
+        "visit_year": {
+          "type": "plain"
+        },
+        "year": {
+          "type": "plain"
+        }
+      },
+      "label": "网络文献",
+      "segments": [
+        {
+          "requires": [
+            "authors"
+          ],
+          "text": "{authors}{colon}"
+        },
+        {
+          "requires": [
+            "title"
+          ],
+          "text": "《{title}》"
+        },
+        {
+          "requires": [
+            "site"
+          ],
+          "text": "{comma}载{site}{date}"
+        },
+        {
+          "requires": [
+            "url"
+          ],
+          "text": "{comma}{url}"
+        },
+        {
+          "requires": [
+            "visit_date"
+          ],
+          "text": "{comma}{visit_date}访问"
+        },
+        {
+          "text": "。"
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 51-55 条（基本格式、上传日期、访问日期、链接）；示例〔12〕",
+      "type": "online"
+    },
+    "regulation": {
+      "_file": "regulation.yaml",
+      "description": "行政法规、部门规章以外的规范性文件；文号可用圆括号或逗号，分节可写\"第×节第×小节\"",
+      "examples": [
+        "《最高人民法院关于适用〈中华人民共和国行政诉讼法〉的解释》(法释〔2018〕1号),第100条。",
+        "国务院发布的《打赢蓝天保卫战三年行动计划》(国发〔2018〕22号)。",
+        "《国务院关于在全国建立农村最低生活保障制度的通知》(国发〔2007〕19号),第四节第一小节。",
+        "《国务院关于在全国建立农村最低生活保障制度的通知》,国发〔2007〕19号。",
+        "《司法部关于可否张帖判决书及应注意事项的批复》(1956年8月24日),载中华人民共和国司法部编:《中华人民共和国司法行政历史文件汇编(1950-1985)》,法律出版社1987年版,第655页。",
+        "《中共中央、国务院关于实施就业优先战略促进高质量充分就业的意见》,2024年9月15日,https://www.gov.cn/zhengce/202409/content_6976469.htm。"
+      ],
+      "fields": {
+        "article": {
+          "type": "plain"
+        },
+        "date": {
+          "type": "plain"
+        },
+        "document_number": {
+          "type": "document_number"
+        },
+        "issuing_authority": {
+          "type": "plain"
+        },
+        "name": {
+          "type": "titled"
+        },
+        "source_compiler": {
+          "type": "plain"
+        },
+        "source_pages": {
+          "type": "page_range"
+        },
+        "source_publisher": {
+          "type": "plain"
+        },
+        "source_title": {
+          "type": "plain"
+        },
+        "source_year": {
+          "type": "plain"
+        },
+        "url": {
+          "type": "plain"
+        }
+      },
+      "label": "规范性文件",
+      "segments": [
+        {
+          "requires": [
+            "issuing_authority"
+          ],
+          "text": "{issuing_authority}"
+        },
+        {
+          "requires": [
+            "name"
+          ],
+          "text": "{name}"
+        },
+        {
+          "requires": [
+            "document_number"
+          ],
+          "text": "{document_number}"
+        },
+        {
+          "requires": [
+            "article"
+          ],
+          "text": "{comma}{article}"
+        },
+        {
+          "requires": [
+            "source_compiler",
+            "source_title"
+          ],
+          "text": "{comma}载{source_compiler}编:《{source_title}》,{source_publisher}{source_year}年版"
+        },
+        {
+          "requires": [
+            "source_pages"
+          ],
+          "text": "{comma}{source_pages}"
+        },
+        {
+          "requires": [
+            "date"
+          ],
+          "text": "{comma}{date}"
+        },
+        {
+          "requires": [
+            "url"
+          ],
+          "text": "{comma}{url}"
+        },
+        {
+          "text": "。"
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 72-76 条（一般格式第 72 条、制定机关第 73 条、文号第 74 条、分节第 75 条、出处第 76 条）",
+      "type": "regulation"
+    },
+    "report": {
+      "_file": "report.yaml",
+      "description": "党代会、全国人大及其常委会等会议上的报告",
+      "examples": [
+        "李克强:《政府工作报告》,2023年3月5日在第十四届全国人民代表大会第一次会议上。",
+        "习近平:《高举中国特色社会主义伟大旗帜为全面建设社会主义现代化国家而团结奋斗》,2022年10月16日在中国共产党第二十次全国代表大会上的报告。",
+        "周强(最高人民法院院长):《关于〈中华人民共和国民事诉讼法(修正草案)〉的说明》,2022年12月27日在第十三届全国人大常委会第三十八次会议上,http://www.npc.gov.cn/c2/c30834/202309/t20230906_431582.html。",
+        "李克强:《政府工作报告》,2023年3月5日在第十四届全国人民代表大会第一次会议上,载《国务院公报》2023年第8号。"
+      ],
+      "fields": {
+        "author": {
+          "type": "plain"
+        },
+        "date": {
+          "type": "plain"
+        },
+        "identity": {
+          "type": "plain"
+        },
+        "meeting": {
+          "type": "plain"
+        },
+        "publication": {
+          "type": "plain"
+        },
+        "report_suffix": {
+          "type": "plain"
+        },
+        "title": {
+          "type": "plain"
+        }
+      },
+      "label": "会议报告",
+      "segments": [
+        {
+          "requires": [
+            "author"
+          ],
+          "text": "{author}{identity}{colon}"
+        },
+        {
+          "requires": [
+            "title"
+          ],
+          "text": "《{title}》"
+        },
+        {
+          "requires": [
+            "date",
+            "meeting"
+          ],
+          "text": "{comma}{date}在{meeting}上"
+        },
+        {
+          "requires": [
+            "report_suffix"
+          ],
+          "text": "{report_suffix}"
+        },
+        {
+          "requires": [
+            "publication"
+          ],
+          "text": "{comma}{publication}"
+        },
+        {
+          "text": "。"
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 79 条（写明报告人、报告标题、报告日期和会议名称；报告人与标题之间用冒号）",
+      "type": "report"
+    },
+    "resolution": {
+      "_file": "resolution.yaml",
+      "description": "中国共产党全国代表大会、中央委员会或全国人大及其常委会的决议",
+      "examples": [
+        "《中共中央关于全面推进依法治国若干重大问题的决定》,2014年10月23日中国共产党第十八届中央委员会第四次全体会议通过。",
+        "《中华人民共和国国民经济和社会发展第十四个五年规划和2035年远景目标纲要》,2021年3月11日第十三届全国人民代表大会第四次会议批准。"
+      ],
+      "fields": {
+        "adoption": {
+          "type": "plain"
+        },
+        "name": {
+          "type": "titled"
+        }
+      },
+      "label": "会议决议",
+      "segments": [
+        {
+          "requires": [
+            "name"
+          ],
+          "text": "{name}"
+        },
+        {
+          "requires": [
+            "adoption"
+          ],
+          "text": "{comma}{adoption}"
+        },
+        {
+          "text": "。"
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 78 条（写明决议名称、决议作出时间和决议机关）",
+      "type": "resolution"
+    },
+    "ru_article": {
+      "_file": "ru_article.yaml",
+      "description": "俄文学术期刊与文集刊文章。论文题目斜体，题目与刊物名称之间用双斜线连接",
+      "examples": [
+        "Вадим А. Виноградов, Анализ феномена \"культура отмены\" как инструмента регулирования общественных отношений // Журнал российского права, 2023, No 3, с. 17-30.",
+        "Олег А. Кожевников и Анатолий Т. Карасев, Трансформация конституционных представлений // Вестник Южно-Уральского государственного университета, 2023, No 2, с. 67-73.",
+        "Константин С. Кондратенко, Политическое управление в условиях цифровизации: основания и модели // Траектории политического развития России: институты, проекты, акторы, 2019, с. 26.",
+        "Анатолий В. Ананьев, Хакерская этика и этика научных исследований // Современное состояние и перспективы развития науки и образования, 2022 (2), с. 7-14."
+      ],
+      "fields": {
+        "authors": {
+          "options": {
+            "et_al": " и др.",
+            "max_before_et_al": 3,
+            "sep": ", ",
+            "sep_last": " и ",
+            "sep_two": " и "
+          },
+          "type": "author_list"
+        },
+        "issue": {
+          "type": "plain"
+        },
+        "journal": {
+          "type": "plain"
+        },
+        "pages": {
+          "type": "plain"
+        },
+        "ru_issue": {
+          "from": [
+            "issue"
+          ],
+          "type": "ru_issue"
+        },
+        "title": {
+          "type": "plain"
+        },
+        "year": {
+          "type": "plain"
+        }
+      },
+      "label": "俄文学术论文",
+      "segments": [
+        {
+          "requires": [
+            "authors"
+          ],
+          "text": "{authors}, "
+        },
+        {
+          "requires": [
+            "title"
+          ],
+          "text": "{title} // "
+        },
+        {
+          "requires": [
+            "journal"
+          ],
+          "text": "{journal}"
+        },
+        {
+          "requires": [
+            "year"
+          ],
+          "text": ", {year}"
+        },
+        {
+          "requires": [
+            "issue"
+          ],
+          "text": "{ru_issue}"
+        },
+        {
+          "requires": [
+            "pages"
+          ],
+          "text": ", {pages}"
+        },
+        {
+          "text": "."
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 136-137 条",
+      "type": "ru_article"
+    },
+    "ru_book": {
+      "_file": "ru_book.yaml",
+      "description": "俄文图书。书名斜体，再版版次用括号注明，编者用 ред. 标明",
+      "examples": [
+        "Елена А. Дубовицкая, Европейское корпоративное право, Вольтерс Клувер России, 2008, с. 6.",
+        "Альфред Э. Каринский, Введение в специальность \"Юриспруденция\": профессиональная деятельность юриста (2-е издание), Учебник Издательство Проспект, 2015, с. 101-103.",
+        "Иван И. Кравец ред., Государственное право и управление, СПб.: Юридический центр Пресс, 2005, с. 76.",
+        "Алексей А. Сидоров, Владимир В. Кузнецов и др., Уголовное право Российской Федерации, СПб.: Издательство СПбГУ, 2010, с. 456."
+      ],
+      "fields": {
+        "authors": {
+          "options": {
+            "et_al": " и др.",
+            "keep_before_et_al": 2,
+            "max_before_et_al": 3,
+            "sep": ", ",
+            "sep_last": " и ",
+            "sep_two": " и "
+          },
+          "type": "author_list"
+        },
+        "edition": {
+          "type": "plain"
+        },
+        "editor": {
+          "type": "plain"
+        },
+        "pages": {
+          "type": "plain"
+        },
+        "publisher": {
+          "type": "plain"
+        },
+        "title": {
+          "type": "plain"
+        },
+        "year": {
+          "type": "plain"
+        }
+      },
+      "label": "俄文图书",
+      "segments": [
+        {
+          "requires": [
+            "authors"
+          ],
+          "text": "{authors}"
+        },
+        {
+          "requires": [
+            "editor"
+          ],
+          "text": " {editor}"
+        },
+        {
+          "requires": [
+            "title"
+          ],
+          "text": ", {title}"
+        },
+        {
+          "requires": [
+            "edition"
+          ],
+          "text": ", {edition}"
+        },
+        {
+          "requires": [
+            "publisher"
+          ],
+          "text": ", {publisher}"
+        },
+        {
+          "requires": [
+            "year"
+          ],
+          "text": ", {year}"
+        },
+        {
+          "requires": [
+            "pages"
+          ],
+          "text": ", {pages}"
+        },
+        {
+          "text": "."
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 135 条；示例〔31〕",
+      "type": "ru_book"
+    },
+    "ru_case": {
+      "_file": "ru_case.yaml",
+      "description": "俄罗斯法院案例。标明案件名称、案件编号、裁决日期与案例来源",
+      "examples": [
+        "Петрова против Министерства здравоохранения заявление № 54321/98765, Решение от 10 сентября 2021 года, Официальный вестник судебных решений 2021-Ⅲ.",
+        "Гражданин Смирнов против ООО \"СтройИнвест\", Дело № 24680/13579, Решение от 20 мая 2019 года, Судебные акты и решения 2019, No. 5."
+      ],
+      "fields": {
+        "case_name": {
+          "type": "plain"
+        },
+        "date": {
+          "type": "plain"
+        },
+        "number": {
+          "type": "plain"
+        },
+        "source": {
+          "type": "plain"
+        }
+      },
+      "label": "俄罗斯法院案例",
+      "segments": [
+        {
+          "requires": [
+            "case_name"
+          ],
+          "text": "{case_name}"
+        },
+        {
+          "requires": [
+            "number"
+          ],
+          "text": ", {number}"
+        },
+        {
+          "requires": [
+            "date"
+          ],
+          "text": ", Решение от {date}"
+        },
+        {
+          "requires": [
+            "source"
+          ],
+          "text": ", {source}"
+        },
+        {
+          "text": "."
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 140 条",
+      "type": "ru_case"
+    },
+    "ru_law": {
+      "_file": "ru_law.yaml",
+      "description": "俄罗斯联邦法律。标明法律名称、条款编号、生效日期与引用来源",
+      "examples": [
+        "Семейный кодекс Российской Федерации, ст. 16, принят 29 декабря 1995 года, Собрание законодательства Российской Федерации [СЗ РФ].",
+        "Гражданский кодекс Российской Федерации, ст. 3301, принят 30 ноября 1994 года, СЗ РФ."
+      ],
+      "fields": {
+        "article": {
+          "type": "plain"
+        },
+        "date": {
+          "type": "plain"
+        },
+        "name": {
+          "type": "plain"
+        },
+        "source": {
+          "type": "plain"
+        }
+      },
+      "label": "俄罗斯法律",
+      "segments": [
+        {
+          "requires": [
+            "name"
+          ],
+          "text": "{name}"
+        },
+        {
+          "requires": [
+            "article"
+          ],
+          "text": ", ст. {article}"
+        },
+        {
+          "requires": [
+            "date"
+          ],
+          "text": ", принят {date}"
+        },
+        {
+          "requires": [
+            "source"
+          ],
+          "text": ", {source}"
+        },
+        {
+          "text": "."
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 139 条",
+      "type": "ru_law"
+    },
+    "ru_online": {
+      "_file": "ru_online.yaml",
+      "description": "俄文网络文献。文章名斜体，标注网站名称、上传日期并附网页链接",
+      "examples": [
+        "Юлия Л. Яковлева, Пост крушения вертолета Ми-8 в Карелии возбуждено уголовное дело, ФОНТАНКА 2024-02-05, https://www.fontanka.ru/2024/02/05/73195217/.",
+        "Во втором чтении принят законопроект о запрете \"Наливай\" в жилых домах, Государственная Дума 2024-01-31, http://duma.gov.ru/news/58734/."
+      ],
+      "fields": {
+        "authors": {
+          "type": "plain"
+        },
+        "date": {
+          "type": "plain"
+        },
+        "site": {
+          "type": "plain"
+        },
+        "title": {
+          "type": "plain"
+        },
+        "url": {
+          "type": "plain"
+        }
+      },
+      "label": "俄文网络文献",
+      "segments": [
+        {
+          "requires": [
+            "authors"
+          ],
+          "text": "{authors}, "
+        },
+        {
+          "requires": [
+            "title"
+          ],
+          "text": "{title}, "
+        },
+        {
+          "requires": [
+            "site"
+          ],
+          "text": "{site} "
+        },
+        {
+          "requires": [
+            "date"
+          ],
+          "text": "{date}, "
+        },
+        {
+          "requires": [
+            "url"
+          ],
+          "text": "{url}"
+        },
+        {
+          "text": "."
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 141 条",
+      "type": "ru_online"
+    },
+    "ru_periodical": {
+      "_file": "ru_periodical.yaml",
+      "description": "俄文报刊文章。报刊文章题目斜体，附报纸名称和日期",
+      "examples": [
+        "Ольга М. Игнатова, Юрист Хрусталева разъяснила, могут ли граждане-банкроты выезжать за границу, Российская газета, 06.02.2024.",
+        "Шварцман Валентина, От дисбаланса к диверсификации: эксперты РСПП оценили перспективы российско-индийского экономического сотрудничества, РБК, 31.01.2024, at 01."
+      ],
+      "fields": {
+        "authors": {
+          "options": {
+            "et_al": " и др.",
+            "max_before_et_al": 3,
+            "sep": ", ",
+            "sep_last": " и ",
+            "sep_two": " и "
+          },
+          "type": "author_list"
+        },
+        "date": {
+          "type": "plain"
+        },
+        "newspaper": {
+          "type": "plain"
+        },
+        "page": {
+          "type": "plain"
+        },
+        "title": {
+          "type": "plain"
+        }
+      },
+      "label": "俄文报刊",
+      "segments": [
+        {
+          "requires": [
+            "authors"
+          ],
+          "text": "{authors}, "
+        },
+        {
+          "requires": [
+            "title"
+          ],
+          "text": "{title}, "
+        },
+        {
+          "requires": [
+            "newspaper"
+          ],
+          "text": "{newspaper}, "
+        },
+        {
+          "requires": [
+            "date"
+          ],
+          "text": "{date}"
+        },
+        {
+          "requires": [
+            "page"
+          ],
+          "text": ", {page}"
+        },
+        {
+          "text": "."
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 138 条",
+      "type": "ru_periodical"
+    },
+    "standard": {
+      "_file": "standard.yaml",
+      "description": "国家标准，写明发布机关、标准名称和标准号",
+      "examples": [
+        "国家质量监督检验检疫总局、中国国家标准化管理委员会《信息与文献参考文献著录规则》,GB/T 7714-2015。"
+      ],
+      "fields": {
+        "authority": {
+          "type": "plain"
+        },
+        "date": {
+          "type": "plain"
+        },
+        "name": {
+          "type": "plain"
+        },
+        "number": {
+          "type": "plain"
+        }
+      },
+      "label": "国家标准",
+      "segments": [
+        {
+          "requires": [
+            "authority"
+          ],
+          "text": "{authority}"
+        },
+        {
+          "requires": [
+            "name"
+          ],
+          "text": "《{name}》"
+        },
+        {
+          "requires": [
+            "number"
+          ],
+          "text": "{comma}{number}"
+        },
+        {
+          "requires": [
+            "date"
+          ],
+          "text": "{comma}{date}"
+        },
+        {
+          "text": "。"
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 77 条",
+      "type": "standard"
+    },
+    "statistics": {
+      "_file": "statistics.yaml",
+      "description": "统计数据的出处说明与检索方法（自己的调研数据应说明来源与检索方法）",
+      "examples": [
+        "检索北大法宝数据库,在380余万份行政裁判文书中统计\"权利\"与\"职权\"的词频,检索时间为2024年3月,检索范围为国家法律法规数据库中的法律。",
+        "参见孙乾:\"民告官\"信访案件年超400万件,载《京华时报》2014年11月5日,第3版。"
+      ],
+      "fields": {
+        "keywords": {
+          "type": "plain"
+        },
+        "method": {
+          "type": "plain"
+        },
+        "retrieval_time": {
+          "type": "plain"
+        },
+        "scope": {
+          "type": "plain"
+        },
+        "subject": {
+          "type": "plain"
+        }
+      },
+      "label": "统计数据",
+      "segments": [
+        {
+          "requires": [
+            "subject"
+          ],
+          "text": "{subject}"
+        },
+        {
+          "requires": [
+            "retrieval_time"
+          ],
+          "text": "{comma}检索时间为{retrieval_time}"
+        },
+        {
+          "requires": [
+            "scope"
+          ],
+          "text": "{comma}检索范围为{scope}"
+        },
+        {
+          "requires": [
+            "keywords"
+          ],
+          "text": "{comma}检索词为{keywords}"
+        },
+        {
+          "requires": [
+            "method"
+          ],
+          "text": "{comma}{method}"
+        },
+        {
+          "text": "。"
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 92-94 条",
+      "type": "statistics"
+    },
+    "taiwan_law": {
+      "_file": "taiwan_law.yaml",
+      "description": "中国台湾地区的法律文件，应注明\"我国台湾地区\"或\"台湾地区\"，无法变通处理的加引号",
+      "examples": [
+        "我国台湾地区“民法”。",
+        "我国台湾地区“强制执行法”。"
+      ],
+      "fields": {
+        "name": {
+          "type": "plain"
+        },
+        "note": {
+          "type": "plain"
+        }
+      },
+      "label": "台湾地区法律文件",
+      "segments": [
+        {
+          "requires": [
+            "note"
+          ],
+          "text": "{note}"
+        },
+        {
+          "requires": [
+            "name"
+          ],
+          "text": "“{name}”"
+        },
+        {
+          "text": "。"
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 83 条",
+      "type": "taiwan_law"
+    },
+    "thesis": {
+      "_file": "thesis.yaml",
+      "description": "硕士、博士学位论文",
+      "examples": [
+        "李松锋:《游走在上帝与凯撒之间——美国宪法第一修正案中的政教关系研究》,中国政法大学2013年博士学位论文,第30页。",
+        "刘俊超:《论个人信息处理的正当性基础》,南京大学法学院2026年硕士学位论文,第33页。"
+      ],
+      "fields": {
+        "authors": {
+          "options": {
+            "max_before_et_al": 3
+          },
+          "type": "author_list"
+        },
+        "degree": {
+          "type": "plain"
+        },
+        "pages": {
+          "type": "page_range"
+        },
+        "school": {
+          "type": "plain"
+        },
+        "title": {
+          "type": "plain"
+        },
+        "year": {
+          "type": "plain"
+        }
+      },
+      "label": "学位论文",
+      "segments": [
+        {
+          "requires": [
+            "authors"
+          ],
+          "text": "{authors}{colon}"
+        },
+        {
+          "requires": [
+            "title"
+          ],
+          "text": "《{title}》"
+        },
+        {
+          "requires": [
+            "school",
+            "year"
+          ],
+          "text": "{comma}{school}{year}年{degree}学位论文"
+        },
+        {
+          "requires": [
+            "pages"
+          ],
+          "text": "{comma}{pages}"
+        },
+        {
+          "text": "。"
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 64 条（标明学位授予单位、答辩年份和学位层级）；示例〔16〕",
+      "type": "thesis"
+    },
+    "treaty": {
+      "_file": "treaty.yaml",
+      "description": "国际公约的中文版本，国际组织名称一般置于书名号之前",
+      "examples": [
+        "联合国《儿童权利公约》。",
+        "《联合国海洋法公约》(United Nations Convention on the Law of the Sea)。"
+      ],
+      "fields": {
+        "name": {
+          "type": "plain"
+        },
+        "organization": {
+          "type": "plain"
+        },
+        "original": {
+          "type": "plain"
+        }
+      },
+      "label": "国际公约（中文版本）",
+      "segments": [
+        {
+          "requires": [
+            "organization"
+          ],
+          "text": "{organization}"
+        },
+        {
+          "requires": [
+            "name"
+          ],
+          "text": "《{name}》"
+        },
+        {
+          "requires": [
+            "original"
+          ],
+          "text": "({original})"
+        },
+        {
+          "text": "。"
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 85 条（无须注明译者和出版信息，必要时括注外文）",
+      "type": "treaty"
+    },
+    "un_document": {
+      "_file": "un_document.yaml",
+      "description": "联合国文件，标明文件名称、通过或发布机构、文件编号和时间",
+      "examples": [
+        "《世界人权宣言》,联合国大会决议,217A(Ⅲ),1948年12月10日通过。",
+        "《全球努力打击恐怖主义的宣言》,联合国安理会决议,S/RES/1377(2001),https://www.un.org/zh/documents/treaty/S-RES-1377-2001。",
+        "《和平纲领:预防性外交、建立和平与维持和平》,联合国秘书长报告,A/47/277,1992年6月17日。"
+      ],
+      "fields": {
+        "action": {
+          "type": "plain"
+        },
+        "date": {
+          "type": "plain"
+        },
+        "doc_type": {
+          "type": "plain"
+        },
+        "name": {
+          "type": "plain"
+        },
+        "number": {
+          "type": "plain"
+        },
+        "organ": {
+          "type": "plain"
+        },
+        "url": {
+          "type": "plain"
+        }
+      },
+      "label": "联合国文件（中文版本）",
+      "segments": [
+        {
+          "requires": [
+            "name"
+          ],
+          "text": "《{name}》"
+        },
+        {
+          "requires": [
+            "organ"
+          ],
+          "text": "{comma}{organ}{doc_type}"
+        },
+        {
+          "requires": [
+            "number"
+          ],
+          "text": "{comma}{number}"
+        },
+        {
+          "requires": [
+            "date"
+          ],
+          "text": "{comma}{date}{action}"
+        },
+        {
+          "requires": [
+            "url"
+          ],
+          "text": "{comma}{url}"
+        },
+        {
+          "text": "。"
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 86 条",
+      "type": "un_document"
+    },
+    "website": {
+      "_file": "website.yaml",
+      "description": "网站、栏目本身作为文献来源（无作者、无文章名）",
+      "examples": [
+        "法国最高行政法院网站,https://conseil-etat.fr/zh,2024年10月8日访问。",
+        "中国人大网“已结束的征求意见”栏目,http://www.npc.gov.cn/flcaw/more.html,2020年2月28日访问。"
+      ],
+      "fields": {
+        "column": {
+          "type": "plain"
+        },
+        "name": {
+          "type": "plain"
+        },
+        "url": {
+          "type": "plain"
+        },
+        "visit_date": {
+          "from": [
+            "visit_year",
+            "visit_month",
+            "visit_day"
+          ],
+          "type": "date_cn"
+        },
+        "visit_day": {
+          "type": "plain"
+        },
+        "visit_month": {
+          "type": "plain"
+        },
+        "visit_year": {
+          "type": "plain"
+        }
+      },
+      "label": "网站",
+      "segments": [
+        {
+          "requires": [
+            "name"
+          ],
+          "text": "{name}{column}"
+        },
+        {
+          "requires": [
+            "url"
+          ],
+          "text": "{comma}{url}"
+        },
+        {
+          "requires": [
+            "visit_date"
+          ],
+          "text": "{comma}{visit_date}访问"
+        },
+        {
+          "text": "。"
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 54 条（网页没有上传日期或涉及动态页面时注明访问日期，格式为\"×年×月×日访问\"）；示例〔14〕",
+      "type": "website"
+    },
+    "wechat": {
+      "_file": "wechat.yaml",
+      "description": "微信公众号发布的文章，不要求标注网页链接",
+      "examples": [
+        "刘松山:《失信惩戒立法的三大问题》,载微信公众号“中国法律评论”2019年11月19日。",
+        "贵州省联合调查组:《情况通报》,载微信公众号“贵州发布”2024年6月6日。"
+      ],
+      "fields": {
+        "account": {
+          "type": "plain"
+        },
+        "authors": {
+          "options": {
+            "max_before_et_al": 3
+          },
+          "type": "author_list"
+        },
+        "date": {
+          "from": [
+            "year",
+            "month",
+            "day"
+          ],
+          "type": "date_cn"
+        },
+        "day": {
+          "type": "plain"
+        },
+        "month": {
+          "type": "plain"
+        },
+        "title": {
+          "type": "plain"
+        },
+        "year": {
+          "type": "plain"
+        }
+      },
+      "label": "微信公众号文章",
+      "segments": [
+        {
+          "requires": [
+            "authors"
+          ],
+          "text": "{authors}{colon}"
+        },
+        {
+          "requires": [
+            "title"
+          ],
+          "text": "《{title}》"
+        },
+        {
+          "requires": [
+            "account"
+          ],
+          "text": "{comma}载微信公众号“{account}”{date}"
+        },
+        {
+          "text": "。"
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 56 条第 3 项（标明作者、文章名、微信公众号名称和上传日期，不要求标注网页链接）；示例〔13〕",
+      "type": "wechat"
+    },
+    "weibo": {
+      "_file": "weibo.yaml",
+      "description": "微博上的文章，标明微博账号、上传日期和网页链接",
+      "examples": [
+        "新浪微博xiaolwl,2020年1月31日,https://weibo.com/1139098205/44667685335861595。"
+      ],
+      "fields": {
+        "account": {
+          "type": "plain"
+        },
+        "date": {
+          "from": [
+            "year",
+            "month",
+            "day"
+          ],
+          "type": "date_cn"
+        },
+        "day": {
+          "type": "plain"
+        },
+        "month": {
+          "type": "plain"
+        },
+        "platform": {
+          "type": "plain"
+        },
+        "url": {
+          "type": "plain"
+        },
+        "year": {
+          "type": "plain"
+        }
+      },
+      "label": "微博",
+      "segments": [
+        {
+          "requires": [
+            "account"
+          ],
+          "text": "{platform}{account}"
+        },
+        {
+          "requires": [
+            "date"
+          ],
+          "text": "{comma}{date}"
+        },
+        {
+          "requires": [
+            "url"
+          ],
+          "text": "{comma}{url}"
+        },
+        {
+          "text": "。"
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 56 条第 2 项（账号、上传日期和网页链接之间用逗号隔开）",
+      "type": "weibo"
+    },
+    "white_paper": {
+      "_file": "white_paper.yaml",
+      "description": "官方机构就政策措施、法律制度或实施情况所作的说明",
+      "examples": [
+        "国务院新闻办公室:《新时代的中国网络法治建设》,2023年3月16日发布,https://www.gov.cn/zhengce/2023-03/16/content_5747005.htm。",
+        "最高人民法院:《中国法院的司法改革(2013-2022)》,2023年2月21日发布,人民法院出版社2023年版。"
+      ],
+      "fields": {
+        "authority": {
+          "type": "plain"
+        },
+        "date": {
+          "type": "plain"
+        },
+        "name": {
+          "type": "plain"
+        },
+        "publisher": {
+          "type": "plain"
+        },
+        "url": {
+          "type": "plain"
+        },
+        "year": {
+          "type": "plain"
+        }
+      },
+      "label": "白皮书",
+      "segments": [
+        {
+          "requires": [
+            "authority"
+          ],
+          "text": "{authority}{colon}"
+        },
+        {
+          "requires": [
+            "name"
+          ],
+          "text": "《{name}》"
+        },
+        {
+          "requires": [
+            "date"
+          ],
+          "text": "{comma}{date}发布"
+        },
+        {
+          "requires": [
+            "url"
+          ],
+          "text": "{comma}{url}"
+        },
+        {
+          "requires": [
+            "publisher",
+            "year"
+          ],
+          "text": "{comma}{publisher}{year}年版"
+        },
+        {
+          "text": "。"
+        }
+      ],
+      "source": "《法学引注手册》(第二版)第 80 条（标明发布机关、名称、发布日期及官网链接；正式出版的可提供出版信息）",
+      "type": "white_paper"
+    }
+  }
+}
