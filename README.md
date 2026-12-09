@@ -1,8 +1,9 @@
 # cn-legal-citation
 
 [![tests](https://github.com/liujunchao-nju/cn-legal-citation/actions/workflows/tests.yml/badge.svg)](https://github.com/liujunchao-nju/cn-legal-citation/actions/workflows/tests.yml)
+[![PyPI version](https://img.shields.io/pypi/v/cn-legal-citation.svg)](https://pypi.org/project/cn-legal-citation/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Python](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://pypi.org/project/cn-legal-citation/)
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://pypi.org/project/cn-legal-citation/)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-在线引注工坊-8b1e24.svg)](https://liujunchao-nju.github.io/cn-legal-citation/)
 
 按《法学引注手册》（第二版，北京大学出版社 2025 年版）生成、核查、改写中文法学脚注。规则与代码分离，式样写在 YAML 里，改格式不需要动 Python。
@@ -14,11 +15,11 @@
 **如果你不写代码**，用技能形态：说一句「帮我把这篇论文的脚注按引注手册核一遍」，就能拿到核查报告或规范后的文件。技能自带引擎，**不需要装 Python 包**。
 
 ```bash
-# 下载 dist/cn-legal-citation-skill-v0.3.0.zip，解压到技能目录即可
+# 从 Releases 下载 cn-legal-citation-skill-v0.4.0.zip，解压到技能目录即可
 python scripts/selfcheck.py     # 先自检，确认技能完好
 ```
 
-**如果你写代码**，用 Python 包：`pip install -e .` 之后调 API 或命令行。
+**如果你写代码**，用 Python 包：`pip install cn-legal-citation` 之后调 API 或命令行。
 
 两条路走的是**同一个规则引擎**，输出完全一致。技能只是把引擎包了一层，让不会命令行的人也能用。
 
@@ -44,10 +45,10 @@ python scripts/selfcheck.py     # 先自检，确认技能完好
 ## 安装
 
 ```bash
-pip install -e .
+pip install cn-legal-citation
 ```
 
-只依赖 `PyYAML`。Python 3.9 及以上。
+从源码开发安装：`pip install -e .`。只依赖 `PyYAML`，Python 3.9 及以上（CI 覆盖 3.10–3.13）。
 
 ## 用法
 
