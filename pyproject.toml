@@ -43,7 +43,7 @@ cn-legal-citation = "cn_legal_citation.cli:main"
 packages = ["cn_legal_citation"]
 
 [tool.setuptools.package-data]
-cn_legal_citation = ["rules/*.yaml", "rules/profiles/*.yaml"]
+cn_legal_citation = ["rules/*.yaml", "rules/profiles/*.yaml", "rules.json"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
