@@ -74,6 +74,27 @@ th, td {{ text-align:left; padding:9px 8px; border-bottom:1px solid var(--line);
 th {{ color:var(--muted); font-weight:700; }}
 footer {{ text-align:center; color:var(--muted); font-size:12px; padding:28px 16px; font-family:sans-serif; }}
 @media (max-width:760px) {{ .grid {{ grid-template-columns:1fr; }} }}
+main, .grid > *, .card, .panel, .wrap {{ min-width:0; }}
+.card {{ overflow-wrap:anywhere; }}
+button:focus-visible,a:focus-visible {{ outline:3px solid #b88630; outline-offset:3px; }}
+.btn:disabled {{ opacity:.55; cursor:not-allowed; }}
+.actions {{ display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; align-items:center; }}
+.review-note {{ background:#f4f6f3; border-left:3px solid var(--brand); padding:12px 14px; margin:12px 0; line-height:1.7; font-size:14px; }}
+.review-note p {{ margin:4px 0; }}
+.review-note button, .jump {{ font:inherit; color:var(--brand); border:0; background:none; cursor:pointer; text-decoration:underline; text-underline-offset:3px; padding:4px; }}
+details > summary {{ cursor:pointer; color:var(--brand); font-weight:600; }}
+.card mark {{ background:#ffe7a3; color:#302317; }}
+.grid select, .grid input {{ max-width:100%; }}
+@media(max-width:600px) {{
+  .grid {{ display:block; }}
+  .card {{ padding:14px; }}
+  h1 {{ font-size:23px; }}
+  .tabs {{ gap:5px; }}
+  .tab {{ padding:9px; font-size:13px; }}
+  .wrap {{ padding-inline:12px; }}
+  .card pre {{ white-space:pre-wrap; overflow-wrap:anywhere; }}
+  .card textarea {{ font-size:16px; }}
+}}
 </style>
 </head>
 <body>
@@ -81,7 +102,7 @@ footer {{ text-align:center; color:var(--muted); font-size:12px; padding:28px 16
   <div class="wrap">
     <div class="eyebrow">cn-legal-citation v{__version__} · 纯本地离线引擎演示</div>
     <h1>《法学引注手册》（第二版）在线引注工坊</h1>
-    <p class="lead">完全在浏览器本地运行，零数据上传。覆盖 69 类文献与 150 条体例，支持 4 套核心期刊标点方言切换、中文法律正文引注扫描与全部规则示例速查。完整 Python 包还支持 Word 页下脚注批改、斜体写回、BibTeX/Zotero/知网导入与 MCP Server。</p>
+    <p class="lead">同一条脚注，换到另一种标点体例会改哪些字？填入题录，对照两版后加入清单。网页支持 8 类常用题录，另可查阅全部 69 类规则。</p>
     <div class="badges">
       <span class="badge">69 类文献 / 150 条体例</span>
       <span class="badge">4 套期刊方言</span>
@@ -92,6 +113,7 @@ footer {{ text-align:center; color:var(--muted); font-size:12px; padding:28px 16
 </header>
 
 <main class="wrap">
+  <div style="font:14px/1.65 sans-serif;color:var(--muted)">本页在浏览器内处理，刷新后清空。请只使用虚构或脱敏内容。 <a style="color:var(--brand)" href="https://github.com/liujunchao-nju/cn-legal-citation">源码与使用说明</a></div>
   <div class="tabs">
     <button class="tab active" onclick="switchTab('gen', this)">交互式引注生成</button>
     <button class="tab" onclick="switchTab('scan', this)">正文法条与案号扫描</button>
@@ -122,6 +144,13 @@ footer {{ text-align:center; color:var(--muted); font-size:12px; padding:28px 16
       <div class="card">
         <label>规范脚注实时输出</label>
         <div id="citationOut" class="result-box"></div>
+        <label for="otherStyle">对照体例 · 仅预览标点差异</label>
+        <select id="otherStyle" onchange="updateCitation()"></select>
+        <div id="styleDiff" class="review-note" aria-live="polite"></div>
+        <div class="actions"><button id="queue" class="btn">加入批次</button>
+        <button id="downloadBatch" class="btn" disabled>导出 JSON</button>
+        <button id="undo" class="btn" disabled>撤销末条</button></div>
+        <div id="batchCount" class="muted" role="status">批次为空。下载文件含录入字段，请妥善保管。</div>
         <div class="row">
           <button class="btn primary" onclick="copyCitation(this)">复制脚注</button>
           <button class="btn" onclick="copyCli(this)">复制 CLI 命令</button>
@@ -159,6 +188,22 @@ footer {{ text-align:center; color:var(--muted); font-size:12px; padding:28px 16
 
 <script>
 const DATA = {data_json};
+const byId = id => document.getElementById(id);
+function make(tag, text, parent, cls = "") {{
+  const el = document.createElement(tag);
+  el.className = cls;
+  el.textContent = text;
+  parent.append(el);
+  return el;
+}}
+function downloadText(name, content) {{
+  const url = URL.createObjectURL(new Blob([content], {{type:"text/plain;charset=utf-8"}}));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}}
 const FORM_DEFS = {{
   book: [
     ["authors", "作者（多位用逗号隔开）", "王名扬"],
@@ -241,9 +286,9 @@ function fillPreset() {{ renderFields(); }}
 
 function val(k) {{ const el = document.getElementById("f_" + k); return el ? el.value.trim() : ""; }}
 
-function updateCitation() {{
+function renderEntry(profKey) {{
   const t = document.getElementById("docType").value;
-  const profKey = document.getElementById("profile").value;
+
   const p = Object.assign({{}}, DATA.defaultPunct, (DATA.profiles[profKey] || {{}}).punctuation || {{}});
   const c = p.colon || ":", m = p.comma || ",", d = p.period || "。";
   let out = "";
@@ -251,7 +296,7 @@ function updateCitation() {{
   (FORM_DEFS[t] || []).forEach(([k]) => {{
     const v = val(k);
     if (!v) return;
-    payload[k] = k === "authors" ? v.split(/[,，、]/).map(s => s.trim()).filter(Boolean) : (/^\\d+$/.test(v) ? Number(v) : v);
+    payload[k] = k === "authors" ? v.split(/[,，、]/).map(s => s.trim()).filter(Boolean) : (["year","month","day"].includes(k) && /^\\d+$/.test(v) ? Number(v) : v);
   }});
   const authors = (payload.authors || []);
   const authStr = authors.length > 3 ? authors[0] + "等" : authors.join("、");
@@ -278,9 +323,40 @@ function updateCitation() {{
   }} else if (t === "en_article") {{
     out = `${{authors.join(", ")}}, ${{val("title")}}, ${{val("volume")}} ${{val("journal")}} ${{val("first_page")}} (${{val("year")}}).`;
   }}
-  document.getElementById("citationOut").textContent = out;
+  return {{out, t, payload}};
+}}
+
+const batch = [];
+function updateBatch() {{
+  byId("batchCount").textContent = "已有 " + batch.length + " 条。导出文件包含录入字段，请妥善保管。";
+  byId("downloadBatch").disabled = byId("undo").disabled = !batch.length;
+}}
+byId("queue").onclick = () => {{
+  const {{t, payload}} = renderEntry(byId("profile").value);
+  batch.push({{type:t, data:payload}});
+  updateBatch();
+}};
+byId("undo").onclick = () => {{batch.pop(); updateBatch();}};
+byId("downloadBatch").onclick = () => downloadText("citations.json", JSON.stringify(batch, null, 2));
+
+function updateCitation() {{
+  const profKey = byId("profile").value;
+  const {{out, t, payload}} = renderEntry(profKey);
+  const next = renderEntry(byId("otherStyle").value).out;
+  byId("citationOut").textContent = out;
+  byId("queue").disabled = !Object.keys(payload).length;
+  const box = byId("styleDiff");
+  box.replaceChildren();
+  if (next === out) {{
+    box.textContent = "两套体例在此条预览中相同。";
+  }} else if (out.length === next.length) {{
+    const prev = [...out];
+    [...next].forEach((ch,i) => make(ch === prev[i] ? "span" : "mark", ch, box));
+  }} else {{
+    make("mark", next, box);
+  }}
   document.getElementById("cliPreview").textContent =
-    `python -m cn_legal_citation --profile ${{profKey}} cite --type ${{t}} --data '${{JSON.stringify(payload)}}'`;
+    `python -m cn_legal_citation --profile ${{profKey}} cite --type ${{t}} --data '${{JSON.stringify(payload).replace(/'/g, "'\\\\''")}}'`;
 }}
 
 function copyCitation(btn) {{
@@ -298,7 +374,7 @@ function runScan() {{
   const cases = [...new Set([...text.matchAll(/[（(]\\d{{4}}[）)][\\u4e00-\\u9fff0-9]{{1,12}}?(?:刑|民|行|执|赔|知|破|海|仲|再|监|复|申|终|初|特)[\\u4e00-\\u9fff]{{0,6}}?第?\\d+号/g)].map(m => m[0]))];
   const guiding = [...new Set([...text.matchAll(/(?:最高人民法院|最高人民检察院)?指导性?案例\\s*第?\\s*\\d+\\s*号/g)].map(m => m[0]))];
   const dbIds = [...new Set([...text.matchAll(/(?<!\\d)(\\d{{4}}-\\d{{2}}-\\d-\\d{{3}}-\\d{{3}})(?!\\d)/g)].map(m => m[1]))];
-  const block = (title, arr) => `<div style="margin-bottom:12px;"><strong>${{title}} (${{arr.length}})</strong><div>${{arr.length ? arr.map(x => `<span class="pill">${{x}}</span>`).join("") : '<span style="color:#64748b">未检出</span>'}}</div></div>`;
+  const block = (title, arr) => `<div style="margin-bottom:12px;"><strong>${{title}} (${{arr.length}})</strong><div>${{arr.length ? arr.map(x => `<span class="pill">${{x.replace(/&/g,"&amp;").replace(/</g,"&lt;")}}</span>`).join("") : '<span style="color:#64748b">未检出</span>'}}</div></div>`;
   document.getElementById("scanResult").innerHTML = block("法律条文", statutes) + block("裁判文书案号", cases) + block("指导性案例", guiding) + block("人民法院案例库编号", dbIds);
 }}
 
@@ -311,6 +387,8 @@ function renderCatalog() {{
 }}
 
 initProfiles();
+byId("otherStyle").innerHTML = byId("profile").innerHTML;
+byId("otherStyle").value = "chinese_fullwidth";
 renderFields();
 runScan();
 renderCatalog();

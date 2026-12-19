@@ -1,5 +1,12 @@
 # cn-legal-citation
 
+**改投期刊时，哪些脚注需要改？** [打开引注工坊](https://liujunchao-nju.github.io/cn-legal-citation/)，选两套体例查看标点差异。把不同文献加入批次，导出 citations.json 后在仓库根目录运行下方命令。网页示例只覆盖常用体例，投稿前还需核对刊物要求。
+
+    python -m cn_legal_citation compare --file citations.json --to faxue_yanjiu --json
+
+新命令随主分支源码提供。也可将文件名换为 examples/samples.json 试跑。
+
+
 [![tests](https://github.com/liujunchao-nju/cn-legal-citation/actions/workflows/tests.yml/badge.svg)](https://github.com/liujunchao-nju/cn-legal-citation/actions/workflows/tests.yml)
 [![PyPI version](https://img.shields.io/pypi/v/cn-legal-citation.svg)](https://pypi.org/project/cn-legal-citation/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -33,7 +40,7 @@ python scripts/selfcheck.py     # 先自检，确认技能完好
 
 | 维度 | cn-legal-citation (v0.4) | Zotero + CSL 样式库 | 纯 LLM 提示词方案 |
 |---|---|---|---|
-| 确定性复现 | 100% 确定性（232 项自动化回归测试） | 确定性 | 不可复现、易幻觉 |
+| 确定性复现 | 固定输入与规则可复跑（235 项自动化测试） | 确定性 | 不可复现、易幻觉 |
 | 审计与批改已有论文 | 支持 `.docx` 页下脚注与 `.md` 核查/改写 | 仅能从题录库生成 | 易改坏正文或漏改 |
 | 期刊方言一键切换 | 内置 `handbook_2nd` / `chinese_fullwidth` / `faxue_yanjiu` / `zhongguo_faxue` | 需切换整套 CSL 文件 | 易漏标点 |
 | 复合脚注与富文本斜体 | 分号自动拆解复核 + DOCX 原生 `<w:i/>` 斜体写回 | 依赖 Word 插件 | 仅输出纯文本 |
@@ -342,7 +349,7 @@ python tools/build_skill.py
 
 式样以《法学引注手册》（第二版，北京大学出版社 2025 年版）为准，条文共 150 条。每个规则文件的 `source` 字段都写明了依据条款。
 
-测试包含 232 个用例（启用进程内 mtime 规则缓存，全套测试运行低于 2 秒），其中 32 条直接取自手册第二版「示例」部分的公开示例，作为回归基准：
+主分支包含 235 个用例，其中 32 条直接取自手册第二版「示例」部分的公开示例，作为回归基准：
 
 ```bash
 pip install -e ".[dev]"

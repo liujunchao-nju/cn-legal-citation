@@ -74,6 +74,39 @@ def _cmd_batch(args) -> int:
     return 0
 
 
+def _cmd_compare(args) -> int:
+    """Compare the same ordered input under two named profiles."""
+    items = _read_json(args.file)
+    if isinstance(items, dict):
+        items = items.get("items")
+    if not isinstance(items, list) or not all(isinstance(i, dict) for i in items):
+        print("请提供条目数组或包含 items 数组的对象。", file=sys.stderr)
+        return 2
+    source = args.profile or "handbook_2nd"
+    profiles = load_profiles(args.rules)
+    if source not in profiles or args.to not in profiles:
+        print("未知体例，可选 " + ", ".join(sorted(profiles)), file=sys.stderr)
+        return 2
+    try:
+        left = cite_many(items, args.rules, profile=source)
+        right = cite_many(items, args.rules, profile=args.to)
+    except (KeyError, TypeError, ValueError, AttributeError) as error:
+        print(f"输入条目错误 {error}", file=sys.stderr)
+        return 2
+    rows = [
+        {"index": i, "before": a, "after": b, "changed": a != b}
+        for i, (a, b) in enumerate(zip(left, right), 1)
+    ]
+    if args.json:
+        print(json.dumps({"from": source, "to": args.to, "rows": rows}, ensure_ascii=False, indent=2))
+    else:
+        for row in rows:
+            print(row["index"], "有变化" if row["changed"] else "一致", row["before"])
+            if row["changed"]:
+                print("  →", row["after"])
+    return 0
+
+
 def _cmd_show(args) -> int:
     rules, _ = load_rules(args.rules)
     if args.type not in rules:
@@ -279,6 +312,12 @@ def main(argv=None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
 
     sub.add_parser("types", help="列出所有文献类型").set_defaults(func=_cmd_types)
+    compare = sub.add_parser("compare", help="批量对照两套期刊标点体例")
+    compare.add_argument("--file", required=True)
+    compare.add_argument("--to", required=True, help="目标体例")
+    compare.add_argument("--json", action="store_true")
+    compare.set_defaults(func=_cmd_compare)
+
     sub.add_parser("profiles", help="列出所有期刊方言配置").set_defaults(func=_cmd_profiles)
 
     cite_cmd = sub.add_parser("cite", help="生成单条脚注")
