@@ -13,6 +13,9 @@ sys.path.insert(0, str(ROOT))
 from cn_legal_citation import __version__, load_profiles, load_rules  # noqa: E402
 
 
+from cn_legal_citation.preflight import REQUIRED  # noqa: E402
+
+
 def build() -> pathlib.Path:
     rules, default_punct = load_rules()
     profiles = load_profiles()
@@ -29,6 +32,7 @@ def build() -> pathlib.Path:
         "version": __version__,
         "defaultPunct": default_punct,
         "profiles": profiles,
+        "required": REQUIRED,
         "catalog": catalog,
     }
     data_json = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
@@ -95,6 +99,8 @@ details > summary {{ cursor:pointer; color:var(--brand); font-weight:600; }}
   .card pre {{ white-space:pre-wrap; overflow-wrap:anywhere; }}
   .card textarea {{ font-size:16px; }}
 }}
+input[aria-invalid="true"] {{border-color:#a42e21;background:#fff4ee}}
+#validation {{margin:.8rem 0}}
 </style>
 </head>
 <body>
@@ -143,6 +149,7 @@ details > summary {{ cursor:pointer; color:var(--brand); font-weight:600; }}
       </div>
       <div class="card">
         <label>规范脚注实时输出</label>
+        <div id="validation" role="status" class="review-note"></div>
         <div id="citationOut" class="result-box"></div>
         <label for="otherStyle">对照体例 · 仅预览标点差异</label>
         <select id="otherStyle" onchange="updateCitation()"></select>
@@ -150,6 +157,7 @@ details > summary {{ cursor:pointer; color:var(--brand); font-weight:600; }}
         <div class="actions"><button id="queue" class="btn">加入批次</button>
         <button id="downloadBatch" class="btn" disabled>导出 JSON</button>
         <button id="undo" class="btn" disabled>撤销末条</button></div>
+        <ol id="batchRows" style="padding-left:22px;overflow-wrap:anywhere"></ol>
         <div id="batchCount" class="muted" role="status">批次为空。下载文件含录入字段，请妥善保管。</div>
         <div class="row">
           <button class="btn primary" onclick="copyCitation(this)">复制脚注</button>
@@ -329,6 +337,12 @@ function renderEntry(profKey) {{
 const batch = [];
 function updateBatch() {{
   byId("batchCount").textContent = "已有 " + batch.length + " 条。导出文件包含录入字段，请妥善保管。";
+  const rows = byId("batchRows");
+  rows.replaceChildren();
+  batch.forEach(({{type,data}},i) => {{
+    const row = make("li", type+" · "+(data.title || data.name || data.case_number)+" · "+(data.year || data.article || data.court)+" ",rows);
+    make("button","移除第 "+(i+1)+" 条",row,"btn").onclick=()=>{{batch.splice(i,1);updateBatch();}};
+  }});
   byId("downloadBatch").disabled = byId("undo").disabled = !batch.length;
 }}
 byId("queue").onclick = () => {{
@@ -344,7 +358,36 @@ function updateCitation() {{
   const {{out, t, payload}} = renderEntry(profKey);
   const next = renderEntry(byId("otherStyle").value).out;
   byId("citationOut").textContent = out;
-  byId("queue").disabled = !Object.keys(payload).length;
+  const missing=DATA.required[t].filter(key=>!payload[key] || !String(payload[key]).trim());
+  const bad=new Set(missing);
+  const labels=new Map(FORM_DEFS[t].map(([key,label])=>[key,label]));
+  const messages=missing.map(key=>"补填"+labels.get(key));
+  if (labels.has("year") && val("year") && !/^[1-9][0-9]{{3}}$/.test(val("year"))) {{
+    bad.add("year");
+    messages.push("年份需为四位公历年份");
+  }}
+  if(labels.has("day") && !bad.size){{
+    const [y,m,d]=["year","month","day"].map(k=>Number(val(k)));
+    const date=new Date(Date.UTC(y,m-1,d));
+    if (!/^[0-9]{{1,2}}$/.test(val("day")) || !/^[0-9]{{1,2}}$/.test(val("month")) ||
+        date.getUTCMonth()!==m-1 || date.getUTCDate()!==d) {{
+      bad.add("day");bad.add("month");messages.push("请核对年月日");
+    }}
+  }}
+  for(const key of labels.keys()) byId("f_"+key).setAttribute("aria-invalid",String(bad.has(key)));
+  const panel=byId("validation");
+  panel.replaceChildren();
+  panel.textContent=bad.size ? messages.join("，")+"。" : "基本字段已填写，题录及引文出处仍需核实。";
+  if(!bad.size && t==="book" && !payload.publisher) panel.textContent="未填写出版社，请核对版本信息。";
+  if(bad.size)make("button","定位问题",panel,"btn").onclick=()=>byId("f_"+[...bad][0]).focus();
+  byId("queue").disabled = Boolean(bad.size);
+  document.querySelectorAll("button[onclick^=copy]").forEach(b=>b.disabled=Boolean(bad.size));
+  if(bad.size) {{
+    byId("citationOut").textContent="待补正，暂不生成脚注";
+    byId("styleDiff").textContent="";
+    byId("cliPreview").textContent="";
+    return;
+  }}
   const box = byId("styleDiff");
   box.replaceChildren();
   if (next === out) {{
@@ -359,14 +402,18 @@ function updateCitation() {{
     `python -m cn_legal_citation --profile ${{profKey}} cite --type ${{t}} --data '${{JSON.stringify(payload).replace(/'/g, "'\\\\''")}}'`;
 }}
 
-function copyCitation(btn) {{
-  navigator.clipboard?.writeText(document.getElementById("citationOut").textContent);
-  btn.textContent = "已复制"; setTimeout(() => btn.textContent = "复制脚注", 1200);
+async function copyField(btn,id) {{
+  const original = btn.textContent;
+  try {{
+    await navigator.clipboard.writeText(byId(id).textContent);
+    btn.textContent = "已复制";
+  }} catch {{
+    btn.textContent = "请手动复制";
+  }}
+  setTimeout(() => btn.textContent = original, 1400);
 }}
-function copyCli(btn) {{
-  navigator.clipboard?.writeText(document.getElementById("cliPreview").textContent);
-  btn.textContent = "已复制"; setTimeout(() => btn.textContent = "复制 CLI 命令", 1200);
-}}
+function copyCitation(btn) {{return copyField(btn,"citationOut");}}
+function copyCli(btn) {{return copyField(btn,"cliPreview");}}
 
 function runScan() {{
   const text = document.getElementById("scanInput").value;

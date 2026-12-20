@@ -12,6 +12,7 @@ import sys
 from .checker import check_many, summarize, to_html, to_markdown
 from .docflow import change_table, document_report, document_report_html, rewrite_document
 from .docio import DocError, extract
+from .preflight import validate_entry
 from .formatter import cite, cite_many
 from .importers import import_and_cite
 from .mcp_server import serve_stdio
@@ -82,6 +83,12 @@ def _cmd_compare(args) -> int:
     if not isinstance(items, list) or not all(isinstance(i, dict) for i in items):
         print("请提供条目数组或包含 items 数组的对象。", file=sys.stderr)
         return 2
+    for i, item in enumerate(items, 1):
+        try:
+            validate_entry(item)
+        except ValueError as exc:
+            print(f"第 {i} 条有误，{exc}", file=sys.stderr)
+            return 2
     source = args.profile or "handbook_2nd"
     profiles = load_profiles(args.rules)
     if source not in profiles or args.to not in profiles:
