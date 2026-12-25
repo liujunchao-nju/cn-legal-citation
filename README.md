@@ -24,7 +24,7 @@
 **如果你不写代码**，用技能形态：说一句「帮我把这篇论文的脚注按引注手册核一遍」，就能拿到核查报告或规范后的文件。技能自带引擎，**不需要装 Python 包**。
 
 ```bash
-# 从 Releases 下载 cn-legal-citation-skill-v0.4.0.zip，解压到技能目录即可
+# 从 Releases 下载 cn-legal-citation-skill-v0.5.0.zip，解压到技能目录即可
 python scripts/selfcheck.py     # 先自检，确认技能完好
 ```
 
@@ -42,14 +42,14 @@ python scripts/selfcheck.py     # 先自检，确认技能完好
 
 | 维度 | cn-legal-citation (v0.4) | Zotero + CSL 样式库 | 纯 LLM 提示词方案 |
 |---|---|---|---|
-| 确定性复现 | 固定输入与规则可复跑（241 项自动化测试） | 确定性 | 不可复现、易幻觉 |
+| 确定性复现 | 固定输入与规则可复跑（245 项自动化测试） | 确定性 | 不可复现、易幻觉 |
 | 审计与批改已有论文 | 支持 `.docx` 页下脚注与 `.md` 核查/改写 | 仅能从题录库生成 | 易改坏正文或漏改 |
 | 期刊方言一键切换 | 内置 `handbook_2nd` / `chinese_fullwidth` / `faxue_yanjiu` / `zhongguo_faxue` | 需切换整套 CSL 文件 | 易漏标点 |
 | 复合脚注与富文本斜体 | 分号自动拆解复核 + DOCX 原生 `<w:i/>` 斜体写回 | 依赖 Word 插件 | 仅输出纯文本 |
 | 题录互通 | 原生导入 BibTeX / CSL-JSON（Zotero）/ RIS（知网） | 原生支持 | 需人工转述 |
 | 再次引用与悬空检查 | 自动解析「同上注 / 同前注〔N〕」并查悬空交叉引用 | 支持同前注，不查手写旧稿 | 易算错编号 |
 | AI Agent 协议接入 | 内置零依赖 MCP Server（7 个工具）+ 离线 Agent Skill | 无 | 仅对话 |
-| 性能与依赖 | 进程内规则缓存，单次渲染 <0.1ms，仅依赖 `PyYAML` | 依赖桌面客户端与插件 | 依赖云端 API |
+| 性能与依赖 | 预编译 JSON 主源 + 常驻缓存（冷启快 11×、批核 100 条快 6×），**零运行时第三方依赖** | 依赖桌面客户端与插件 | 依赖云端 API |
 
 ## 安装
 
@@ -57,7 +57,7 @@ python scripts/selfcheck.py     # 先自检，确认技能完好
 pip install cn-legal-citation
 ```
 
-从源码开发安装：`pip install -e .`。只依赖 `PyYAML`，Python 3.9 及以上（CI 覆盖 3.10–3.13）。
+从源码开发安装：`pip install -e .`（零运行时第三方依赖；如需编辑 YAML 规则源可装 `pip install -e ".[yaml]"`）。Python 3.9 及以上（CI 覆盖 3.10–3.13）。
 
 ## 用法
 
@@ -351,7 +351,7 @@ python tools/build_skill.py
 
 式样以《法学引注手册》（第二版，北京大学出版社 2025 年版）为准，条文共 150 条。每个规则文件的 `source` 字段都写明了依据条款。
 
-主分支包含 241 个用例，其中 32 条直接取自手册第二版「示例」部分的公开示例，作为回归基准：
+主分支包含 245 个用例，其中 32 条直接取自手册第二版「示例」部分的公开示例，作为回归基准：
 
 ```bash
 pip install -e ".[dev]"
