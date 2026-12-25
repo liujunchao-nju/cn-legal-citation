@@ -18,7 +18,7 @@ from .parser import parse, parse_one
 from .resolver import extract_inline_citations, resolve_sequence
 from .rules import available_profiles, available_types, clear_cache, export_rules, load_profiles, load_rules
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 
 __all__ = [
     "cite",
