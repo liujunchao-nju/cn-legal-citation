@@ -178,6 +178,29 @@ def _bib_entry_to_item(entry_type: str, fields: dict[str, str]) -> dict[str, Any
             data["pages"] = pages
         return {"type": "conference", "data": data}
 
+    if et in ("techreport", "report"):
+        if fields.get("institution") or fields.get("organization") or publisher:
+            data["institution"] = fields.get("institution") or fields.get("organization") or publisher
+        if year is not None:
+            data["year"] = year
+        if pages is not None:
+            data["pages"] = pages
+        return {"type": "report", "data": data}
+
+    if et in ("standard",):
+        if fields.get("number"):
+            data["code"] = fields["number"]
+        if year is not None:
+            data["year"] = year
+        return {"type": "standard", "data": data}
+
+    if et in ("legislation", "statute"):
+        if year is not None:
+            data["year"] = year
+        if fields.get("number"):
+            data["number"] = fields["number"]
+        return {"type": "legal" if cjk else "foreign_law", "data": data}
+
     if et in ("online", "misc", "electronic"):
         if fields.get("organization") or fields.get("howpublished"):
             data["website"] = fields.get("organization") or fields.get("howpublished")

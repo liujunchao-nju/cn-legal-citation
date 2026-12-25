@@ -91,7 +91,8 @@ def rewrite_markdown(
     if src.resolve() == dst.resolve():
         raise DocError("拒绝覆盖原件：请给出不同的输出路径")
 
-    lines = src.read_text(encoding="utf-8").splitlines()
+    source_text = src.read_text(encoding="utf-8")
+    lines = source_text.splitlines()
     out_lines: list[str] = []
     current_label: str | None = None
 
@@ -117,7 +118,7 @@ def rewrite_markdown(
         out_lines.append(line)
 
     text = "\n".join(out_lines)
-    if src.read_text(encoding="utf-8").endswith("\n"):
+    if source_text.endswith("\n"):
         text += "\n"
     dst.parent.mkdir(parents=True, exist_ok=True)
     dst.write_text(text, encoding="utf-8")
@@ -159,8 +160,20 @@ def _read_footnotes_xml(docx_path: pathlib.Path) -> tuple[str, dict[str, str]]:
 
 
 def docx_footnote_count(docx_path: str | pathlib.Path) -> int:
-    """返回文档的 Word 脚注条数（不含分隔符节点）。"""
-    return len(extract_docx(docx_path))
+    """返回文档的 Word 脚注条数（不含分隔符节点），避免构造完整文本 dict。"""
+    raw, _ = _read_footnotes_xml(pathlib.Path(docx_path))
+    root = ET.fromstring(raw)
+    count = 0
+    for node in root.findall(f"{W}footnote"):
+        fid = node.get(f"{W}id")
+        if fid is None:
+            continue
+        try:
+            if int(fid) >= 1:
+                count += 1
+        except ValueError:
+            continue
+    return count
 
 
 def extract_docx(path: str | pathlib.Path) -> list[dict]:
@@ -243,21 +256,19 @@ def _set_footnote_text(node: ET.Element, text: str) -> bool:
     for run, t in targets[1:]:
         run.remove(t)
 
+    # 一次构建 parent_map，避免反复 node.iter() 导致 O(N²) 查找
+    parent_map = {child: parent for parent in node.iter() for child in parent}
+
     # 清掉除首个以外被掏空、只剩下格式的 run（保留含 footnoteRef 等特殊节点的 run）
     for run, _ in targets[1:]:
         if not list(run) or all(child.tag == f"{W}rPr" for child in run):
-            for candidate in node.iter():
-                if run in list(candidate):
-                    candidate.remove(run)
-                    break
+            parent = parent_map.get(run)
+            if parent is not None:
+                parent.remove(run)
 
     # 若存在多个富文本片段（含斜体切换），紧跟 first_run 后依次插入新 run
     if len(rich_segments) > 1:
-        parent = None
-        for candidate in node.iter():
-            if first_run in list(candidate):
-                parent = candidate
-                break
+        parent = parent_map.get(first_run)
         if parent is not None:
             insert_idx = list(parent).index(first_run) + 1
             for seg_text, is_italic in rich_segments[1:]:

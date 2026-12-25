@@ -9,7 +9,7 @@ description = "按《法学引注手册》(第二版)生成、核查、改写中
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
-authors = [{ name = "刘俊超", email = "251820244@smail.nju.edu.cn" }]
+authors = [{ name = "刘俊超", email = "junchao.liu@smail.nju.edu.cn" }]
 keywords = [
     "legal citation",
     "法学引注",
@@ -26,10 +26,11 @@ classifiers = [
     "Intended Audience :: Legal Industry",
     "Natural Language :: Chinese (Simplified)",
 ]
-dependencies = ["PyYAML>=6.0"]
+dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest>=7.0"]
+yaml = ["PyYAML>=6.0"]
+dev = ["pytest>=7.0", "PyYAML>=6.0"]
 
 [project.urls]
 Homepage = "https://github.com/liujunchao-nju/cn-legal-citation"

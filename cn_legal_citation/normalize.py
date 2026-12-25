@@ -281,15 +281,32 @@ def page_range(value=None, data=None, **options) -> str:
     return f"第{s}页"
 
 
+def _safe_int_token(value: Any) -> str:
+    """规范化月/日数字令牌；非纯数字时安全透传而不抛出 ValueError。"""
+    if value is None or isinstance(value, bool):
+        return ""
+    if isinstance(value, int):
+        return str(value)
+    s = str(value).strip()
+    if not s:
+        return ""
+    if s.isdigit():
+        return str(int(s))
+    return s
+
+
 def date_cn(year=None, month=None, day=None, data=None, **options) -> str:
-    """中文日期。2000, 5, 21 ->"2000年5月21日"。"""
+    """中文日期。2000, 5, 21 ->"2000年5月21日"。对非数字月/日安全容错。"""
     s = ""
-    if year:
-        s += f"{year}年"
-    if month:
-        s += f"{int(month)}月"
-    if day:
-        s += f"{int(day)}日"
+    if year not in (None, ""):
+        y = str(year).strip()
+        s += y if y.endswith("年") else f"{y}年"
+    m_tok = _safe_int_token(month)
+    if m_tok:
+        s += m_tok if m_tok.endswith("月") else f"{m_tok}月"
+    d_tok = _safe_int_token(day)
+    if d_tok:
+        s += d_tok if d_tok.endswith("日") else f"{d_tok}日"
     return s
 
 

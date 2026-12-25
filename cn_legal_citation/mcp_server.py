@@ -4,6 +4,8 @@
     python -m cn_legal_citation mcp
 
 兼容 Claude Desktop、Cursor、Windsurf、Codex、Antigravity 等任何标准 MCP 客户端。
+支持：UTF-8 Windows stdio、紧凑 JSON（节省 LLM Token）、Resources、Prompts、
+JSON-RPC Batch 请求与基础参数校验。
 """
 
 from __future__ import annotations
@@ -17,11 +19,12 @@ from .formatter import cite
 from .importers import import_and_cite
 from .parser import parse_one
 from .resolver import extract_inline_citations, resolve_sequence
-from .rules import available_profiles, available_types
+from .rules import available_profiles, available_types, load_rules
 
-__all__ = ["TOOLS", "handle_request", "serve_stdio"]
+__all__ = ["TOOLS", "RESOURCES", "PROMPTS", "handle_request", "serve_stdio"]
 
 PROTOCOL_VERSION = "2024-11-05"
+SUPPORTED_VERSIONS = ("2025-03-26", "2024-11-05")
 
 TOOLS: list[dict[str, Any]] = [
     {
@@ -99,8 +102,37 @@ TOOLS: list[dict[str, Any]] = [
     },
 ]
 
+RESOURCES: list[dict[str, Any]] = [
+    {"uri": "citation://types", "name": "69类文献类型列表", "mimeType": "application/json"},
+    {"uri": "citation://profiles", "name": "期刊方言配置列表", "mimeType": "application/json"},
+    {"uri": "citation://rules", "name": "完整规则 JSON（零依赖）", "mimeType": "application/json"},
+]
+
+PROMPTS: list[dict[str, Any]] = [
+    {
+        "name": "audit_footnotes",
+        "description": "按《法学引注手册》（第二版）批量核查并改写论文脚注",
+        "arguments": [{"name": "profile", "description": "期刊方言（可选）", "required": False}],
+    }
+]
+
+
+def _dump(obj: Any) -> str:
+    return json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
+
+
+def _validate_required(tool_name: str, args: dict[str, Any]) -> None:
+    if not isinstance(args, dict):
+        raise ValueError("arguments must be an object")
+    schema = next((t["inputSchema"] for t in TOOLS if t["name"] == tool_name), None)
+    if schema:
+        missing = [k for k in schema.get("required") or [] if k not in args]
+        if missing:
+            raise ValueError(f"Missing required argument(s) for {tool_name}: {', '.join(missing)}")
+
 
 def _call_tool(name: str, args: dict[str, Any]) -> dict[str, Any]:
+    _validate_required(name, args)
     if name == "cite_format":
         out = cite(args["type"], args["data"], profile=args.get("profile"))
         return {"citation": out}
@@ -131,8 +163,23 @@ def _call_tool(name: str, args: dict[str, Any]) -> dict[str, Any]:
     raise KeyError(f"Unknown tool: {name}")
 
 
-def handle_request(req: dict[str, Any]) -> dict[str, Any] | None:
-    """处理单条 JSON-RPC 2.0 请求，通知消息返回 None。"""
+def _read_resource(uri: str) -> dict[str, Any]:
+    if uri == "citation://types":
+        return {"types": available_types()}
+    if uri == "citation://profiles":
+        return {"profiles": available_profiles()}
+    if uri == "citation://rules":
+        rules, punctuation = load_rules()
+        return {"punctuation": punctuation, "count": len(rules), "rules": rules}
+    raise KeyError(f"Unknown resource URI: {uri}")
+
+
+def handle_request(req: dict[str, Any] | list[dict[str, Any]]) -> dict[str, Any] | list[dict[str, Any]] | None:
+    """处理单条或批量 JSON-RPC 2.0 请求，通知消息返回 None。"""
+    if isinstance(req, list):
+        replies = [r for item in req if (r := handle_request(item)) is not None]
+        return replies or None
+
     method = req.get("method", "")
     req_id = req.get("id")
     params = req.get("params") or {}
@@ -140,12 +187,14 @@ def handle_request(req: dict[str, Any]) -> dict[str, Any] | None:
     if method == "notifications/initialized":
         return None
     if method == "initialize":
+        client_ver = params.get("protocolVersion")
+        ver = client_ver if client_ver in SUPPORTED_VERSIONS else PROTOCOL_VERSION
         return {
             "jsonrpc": "2.0",
             "id": req_id,
             "result": {
-                "protocolVersion": PROTOCOL_VERSION,
-                "capabilities": {"tools": {}},
+                "protocolVersion": ver,
+                "capabilities": {"tools": {}, "resources": {}, "prompts": {}},
                 "serverInfo": {"name": "cn-legal-citation", "version": "0.4.0"},
             },
         }
@@ -153,6 +202,43 @@ def handle_request(req: dict[str, Any]) -> dict[str, Any] | None:
         return {"jsonrpc": "2.0", "id": req_id, "result": {}}
     if method == "tools/list":
         return {"jsonrpc": "2.0", "id": req_id, "result": {"tools": TOOLS}}
+    if method == "resources/list":
+        return {"jsonrpc": "2.0", "id": req_id, "result": {"resources": RESOURCES}}
+    if method == "resources/read":
+        uri = params.get("uri", "")
+        try:
+            data = _read_resource(uri)
+            return {
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "result": {"contents": [{"uri": uri, "mimeType": "application/json", "text": _dump(data)}]},
+            }
+        except Exception as exc:
+            return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32002, "message": str(exc)}}
+    if method == "prompts/list":
+        return {"jsonrpc": "2.0", "id": req_id, "result": {"prompts": PROMPTS}}
+    if method == "prompts/get":
+        name = params.get("name", "")
+        args = params.get("arguments") or {}
+        if name != "audit_footnotes":
+            return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32602, "message": f"Unknown prompt: {name}"}}
+        prof = args.get("profile") or "handbook_2nd"
+        return {
+            "jsonrpc": "2.0",
+            "id": req_id,
+            "result": {
+                "description": "按《法学引注手册》（第二版）批量核查并改写脚注",
+                "messages": [
+                    {
+                        "role": "user",
+                        "content": {
+                            "type": "text",
+                            "text": f"请调用 cite_check 与 cite_resolve_sequence（profile={prof}）核查以下脚注，标注差异并给出规范改写。",
+                        },
+                    }
+                ],
+            },
+        }
     if method == "tools/call":
         tool_name = params.get("name", "")
         arguments = params.get("arguments") or {}
@@ -162,7 +248,7 @@ def handle_request(req: dict[str, Any]) -> dict[str, Any] | None:
                 "jsonrpc": "2.0",
                 "id": req_id,
                 "result": {
-                    "content": [{"type": "text", "text": json.dumps(payload, ensure_ascii=False, indent=2)}],
+                    "content": [{"type": "text", "text": _dump(payload)}],
                     "isError": False,
                 },
             }
@@ -184,8 +270,20 @@ def handle_request(req: dict[str, Any]) -> dict[str, Any] | None:
     }
 
 
+def _ensure_utf8_stdio() -> None:
+    """在 Windows GBK 等默认编码环境下强制 stdio 使用 UTF-8，避免中文乱码或崩溃。"""
+    for stream in (sys.stdin, sys.stdout):
+        reconf = getattr(stream, "reconfigure", None)
+        if callable(reconf):
+            try:
+                reconf(encoding="utf-8", errors="replace")
+            except Exception:
+                pass
+
+
 def serve_stdio() -> int:
     """运行标准输入输出 MCP Server（按行 JSON-RPC 2.0）。"""
+    _ensure_utf8_stdio()
     for raw_line in sys.stdin:
         line = raw_line.strip()
         if not line:
@@ -198,11 +296,11 @@ def serve_stdio() -> int:
                 "id": None,
                 "error": {"code": -32700, "message": f"Parse error: {exc}"},
             }
-            sys.stdout.write(json.dumps(resp, ensure_ascii=False) + "\n")
+            sys.stdout.write(_dump(resp) + "\n")
             sys.stdout.flush()
             continue
         resp = handle_request(req)
         if resp is not None:
-            sys.stdout.write(json.dumps(resp, ensure_ascii=False) + "\n")
+            sys.stdout.write(_dump(resp) + "\n")
             sys.stdout.flush()
     return 0
